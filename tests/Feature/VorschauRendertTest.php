@@ -52,6 +52,27 @@ class VorschauRendertTest extends TestCase
     }
 
     #[Test]
+    public function der_rahmen_sagt_dass_der_bewirtungsbeleg_nicht_immer_kommt(): void
+    {
+        // Die Vorschau zeigt EINE Bestellung - mit Firma, sonst waere der
+        // Bewirtungsbeleg nicht zu sehen. Ohne diesen Hinweis erwartet ihn
+        // jemand in jeder Mail.
+        $html = view('reservation::partials.mail-vorschau', [
+            'mail' => '<html><body style="color:red">Mail mit "Anfuehrungszeichen"</body></html>',
+        ])->render();
+
+        $this->assertStringContainsString('Firma', $html);
+        $this->assertStringContainsString('Bewirtungsbeleg', $html);
+
+        // Die Mail steckt im srcdoc und muss dort maskiert stehen: Ein rohes
+        // Anfuehrungszeichen beendet das Attribut, und der Rest der Mail
+        // landet als Markup in der Seite.
+        $this->assertStringContainsString('srcdoc="', $html);
+        $this->assertStringContainsString('&quot;Anfuehrungszeichen&quot;', $html);
+        $this->assertStringNotContainsString('<body style="color:red">', $html);
+    }
+
+    #[Test]
     public function der_bewirtungsbeleg_rendert(): void
     {
         // Er braucht mehr als der Testbeleg: Firma, Anschrift und den Ort der

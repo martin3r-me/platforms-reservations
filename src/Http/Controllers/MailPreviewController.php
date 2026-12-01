@@ -56,7 +56,14 @@ class MailPreviewController
             'cancelUrl'    => $settings->cancellationEnabled() ? '#' : null,
         ])->render();
 
-        return response($html, 200, ['Content-Type' => 'text/html; charset=utf-8']);
+        // Die Mail kommt in einen Rahmen, der sagt, was an dieser einen
+        // Beispielbestellung nicht allgemeingueltig ist - allen voran der
+        // Bewirtungsbeleg, den nur Gaeste mit Firmenangabe bekommen.
+        return response(
+            view('reservation::partials.mail-vorschau', ['mail' => $html])->render(),
+            200,
+            ['Content-Type' => 'text/html; charset=utf-8'],
+        );
     }
 
     /**
