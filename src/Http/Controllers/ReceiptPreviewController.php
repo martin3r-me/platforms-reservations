@@ -19,7 +19,7 @@ use Platform\Reservation\Support\Vat;
  */
 class ReceiptPreviewController
 {
-    public function __invoke()
+    public function __invoke(\Illuminate\Http\Request $request)
     {
         $teamId = Auth::user()?->current_team_id;
 
@@ -27,8 +27,14 @@ class ReceiptPreviewController
             abort(403);
         }
 
+        // Dieselben zwei Belege, die der Gast in der Mail verlinkt bekommt -
+        // sonst laesst sich genau der eine, der Steuerrelevanz hat, nie
+        // ansehen, ohne eine Firmenbestellung durchzuspielen.
+        $bewirtung = $request->query('type') === 'bewirtungsbeleg';
+        $ansicht   = $bewirtung ? 'reservation::pdf.bewirtungsbeleg' : 'reservation::pdf.order-receipt';
+
         $settings = CheckoutSetting::forTeam((int) $teamId);
-        $html     = view('reservation::pdf.order-receipt', $this->sampleData($settings, (int) $teamId))->render();
+        $html     = view($ansicht, self::sampleData($settings, (int) $teamId))->render();
 
         try {
             $pdf = $this->renderPdf($html);
@@ -39,24 +45,38 @@ class ReceiptPreviewController
 
         return response($pdf, 200, [
             'Content-Type'        => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="Beleg-Vorschau.pdf"',
+            'Content-Disposition' => 'inline; filename="' . ($bewirtung ? 'Bewirtungsbeleg' : 'Beleg') . '-Vorschau.pdf"',
         ]);
     }
 
     /**
      * Beispieldaten in der Form, die order-receipt.blade.php erwartet.
      * Bewusst zwei Steuersätze, damit die MwSt-Aufschlüsselung sichtbar wird.
+     *
+     * Oeffentlich und statisch, damit ein Test beide Vorlagen damit rendern
+     * kann: Eine Vorschau, die erst im Browser auffaellt, ist keine.
      */
-    protected function sampleData(CheckoutSetting $settings, int $teamId): array
+    public static function sampleData(CheckoutSetting $settings, int $teamId): array
     {
         $event = new Event(['name' => 'Beispiel-Veranstaltung', 'date' => now()]);
+        // Leer GESETZT, nicht ungesetzt: Der Bewirtungsbeleg fragt nach dem
+        // Ort und wuerde sonst eine Beziehung an einem Modell nachladen,
+        // das es in der Datenbank nicht gibt.
+        $event->setRelation('venue', null);
 
+        // Mit Firma und Anschrift: Ohne sie bliebe im Bewirtungsbeleg genau
+        // der Block leer, wegen dem es ihn gibt.
         $order = new Order([
-            'team_id'    => $teamId,
-            'first_name' => 'Erika',
-            'last_name'  => 'Mustermann',
-            'email'      => 'erika@example.org',
-            'status'     => Order::STATUS_CONFIRMED,
+            'team_id'         => $teamId,
+            'first_name'      => 'Erika',
+            'last_name'       => 'Mustermann',
+            'email'           => 'erika@example.org',
+            'company'         => 'Musterfirma GmbH',
+            'billing_street'  => 'Musterweg 1',
+            'billing_zip'     => '42103',
+            'billing_city'    => 'Wuppertal',
+            'billing_country' => 'DE',
+            'status'          => Order::STATUS_CONFIRMED,
         ]);
         $order->uuid = 'VORSCHAU-' . str_pad((string) $teamId, 4, '0', STR_PAD_LEFT);
         $order->setRelation('event', $event);

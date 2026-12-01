@@ -31,6 +31,7 @@ abstract class TestCase extends BaseTestCase
     public static function setUpBeforeClass(): void
     {
         require_once __DIR__ . '/Stubs/PlatformCoreUser.php';
+        require_once __DIR__ . '/Stubs/PlatformCoreContextFile.php';
 
         parent::setUpBeforeClass();
     }

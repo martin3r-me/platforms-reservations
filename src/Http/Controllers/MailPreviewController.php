@@ -43,12 +43,17 @@ class MailPreviewController
         $html = view('reservation::emails.order-confirmation', [
             'order'        => self::beispielBestellung((int) $teamId),
             'kontaktEmail' => $settings->kontaktEmail(),
-            'receiptUrl'   => '#',
+            // Die Beleg-Links fuehren auf die Testbelege, nicht ins Leere:
+            // Was der Gast anklickt, soll sich auch hier anklicken lassen -
+            // sonst prueft man die Mail und den Beleg in zwei Schritten und
+            // sieht nie, dass der eine den anderen verspricht.
+            'receiptUrl'   => route('reservation.settings.receipt-preview'),
+            'bewirtungUrl' => route('reservation.settings.receipt-preview', ['type' => 'bewirtungsbeleg']),
             // Der Storno-Block steht nur in der Mail, wenn Selbst-Storno auch
             // wirklich an ist - die Vorschau soll nichts zeigen, was der Gast
-            // nie bekommt.
+            // nie bekommt. Ein Ziel hat er nicht: Der Link gehoert zu einer
+            // Bestellung, und die gibt es hier nicht.
             'cancelUrl'    => $settings->cancellationEnabled() ? '#' : null,
-            'bewirtungUrl' => '#',
         ])->render();
 
         return response($html, 200, ['Content-Type' => 'text/html; charset=utf-8']);
@@ -62,12 +67,20 @@ class MailPreviewController
      */
     public static function beispielBestellung(int $teamId): Order
     {
+        // Dieselbe Beispielbestellung wie im Testbeleg, Firma eingeschlossen:
+        // Nur mit ihr zeigt die Mail den Link zum Bewirtungsbeleg - und genau
+        // der ist der, den sonst niemand zu Gesicht bekommt.
         $order = new Order([
-            'team_id'    => $teamId,
-            'first_name' => 'Erika',
-            'last_name'  => 'Mustermann',
-            'email'      => 'erika@example.org',
-            'status'     => Order::STATUS_CONFIRMED,
+            'team_id'         => $teamId,
+            'first_name'      => 'Erika',
+            'last_name'       => 'Mustermann',
+            'email'           => 'erika@example.org',
+            'company'         => 'Musterfirma GmbH',
+            'billing_street'  => 'Musterweg 1',
+            'billing_zip'     => '42103',
+            'billing_city'    => 'Wuppertal',
+            'billing_country' => 'DE',
+            'status'          => Order::STATUS_CONFIRMED,
         ]);
         $order->uuid         = 'VORSCHAU-' . str_pad((string) $teamId, 4, '0', STR_PAD_LEFT);
         $order->total_amount = 9.00;
