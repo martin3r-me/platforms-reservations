@@ -646,9 +646,52 @@ class MenuManager extends Component
     }
 
     // Vier-Augen-Freigabe
+    /**
+     * Gilt die Vier-Augen-Pflicht gerade?
+     *
+     * Entscheidet, ob ein Entwurf "zur Pruefung" geht oder direkt frei wird -
+     * und damit auch, was auf dem Knopf steht. Zwei verschiedene Ablaeufe
+     * duerfen nicht dieselbe Beschriftung tragen.
+     */
+    #[Computed]
+    public function vierAugenPflicht(): bool
+    {
+        return \Platform\Reservation\Models\CheckoutSetting::forTeam((int) $this->getTeamId())->fourEyesRequired();
+    }
+
     public function submitItemForReview(int $id): void
     {
         MenuItem::findOrFail($id)->submitForReview(Auth::user());
+        unset($this->categories);
+    }
+
+    /**
+     * Ein Entwurf wird in EINEM Schritt frei - wenn die Pflicht aus ist.
+     *
+     * Vorher stand auch dann "Zur Pruefung" am Entwurf, und danach musste
+     * dieselbe Person noch einmal auf "Freigeben" klicken. Zwei Klicks und
+     * ein Zwischenzustand "In Pruefung", in dem niemand prueft - genau das,
+     * was die Einstellung abschaltet: "Wer einen Artikel einreicht, kann ihn
+     * auch selbst freigeben."
+     *
+     * Der Weg fuehrt trotzdem ueber submitForReview(): Die Freigabe haengt an
+     * submitted_by/submitted_at, und ohne Einreichung stuende im Artikel
+     * niemand als Einreicher. Wer ihn frei gab, waere dann nicht mehr
+     * nachvollziehbar.
+     */
+    public function freigebenDirekt(int $id): void
+    {
+        $item = MenuItem::findOrFail($id);
+
+        $item->submitForReview(Auth::user());
+
+        // Scheitert die Freigabe trotzdem, bleibt der Artikel in Pruefung -
+        // sichtbar, mit den Knoepfen "Freigeben" und "Zurueckziehen". Keine
+        // Sackgasse, aber auch keine stille Luege.
+        if (! $item->approve(Auth::user())) {
+            session()->flash('menu_error', 'Der Artikel wurde eingereicht, die Freigabe steht noch aus.');
+        }
+
         unset($this->categories);
     }
 

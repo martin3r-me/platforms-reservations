@@ -173,7 +173,16 @@
 
                             {{-- Freigabe-Workflow bleibt sichtbar (Kernaktion) --}}
                             @if ($item->approval_status === \Platform\Reservation\Models\MenuItem::APPROVAL_DRAFT)
-                                <x-nx-button wire:click="submitItemForReview({{ $item->id }})">Zur Prüfung</x-nx-button>
+                                {{-- Ist die Vier-Augen-Pflicht aus, gibt es keine Prüfung, auf
+                                     die man etwas schicken könnte: Der Entwurf wird in einem
+                                     Schritt frei. "Zur Prüfung" versprach dort einen Vorgang,
+                                     den die Einstellung gerade abgeschaltet hat - und verlangte
+                                     danach einen zweiten Klick derselben Person. --}}
+                                @if ($this->vierAugenPflicht)
+                                    <x-nx-button wire:click="submitItemForReview({{ $item->id }})">Zur Prüfung</x-nx-button>
+                                @else
+                                    <x-nx-button variant="primary" wire:click="freigebenDirekt({{ $item->id }})">Freigeben</x-nx-button>
+                                @endif
                             @elseif ($item->approval_status === \Platform\Reservation\Models\MenuItem::APPROVAL_REVIEW)
                                 <x-nx-button variant="primary" wire:click="approveItem({{ $item->id }})">Freigeben</x-nx-button>
                                 {{-- Ohne diesen Knopf ist "In Prüfung" eine Sackgasse: Wer allein

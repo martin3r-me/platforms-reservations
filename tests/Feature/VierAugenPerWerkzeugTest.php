@@ -176,6 +176,30 @@ class VierAugenPerWerkzeugTest extends TestCase
         $this->assertTrue($artikel->canBeApprovedBy($this->anna));
     }
 
+    /**
+     * Ohne Pflicht wird ein Entwurf in EINEM Schritt frei.
+     *
+     * Genau das macht der Knopf "Freigeben" am Entwurf: einreichen und
+     * freigeben hintereinander, durch dieselbe Person. Vorher stand dort
+     * "Zur Pruefung", und es brauchte einen zweiten Klick - fuer eine
+     * Pruefung, die laut Einstellung gar nicht stattfindet.
+     *
+     * Der Einreicher bleibt dabei vermerkt: Wer den Artikel frei gab, muss
+     * nachvollziehbar sein, auch wenn es niemand sonst geprueft hat.
+     */
+    public function test_ohne_pflicht_wird_ein_entwurf_in_einem_schritt_frei(): void
+    {
+        $this->pflichtAus();
+
+        $artikel = $this->artikel();
+        $artikel->submitForReview($this->anna);
+
+        $this->assertTrue($artikel->approve($this->anna));
+        $this->assertSame(MenuItem::APPROVAL_APPROVED, $artikel->fresh()->approval_status);
+        $this->assertSame($this->anna->id, $artikel->fresh()->submitted_by);
+        $this->assertSame($this->anna->id, $artikel->fresh()->approved_by);
+    }
+
     /* ------------------------------------------------------------------
      | Warum gesperrt? Der Grund entscheidet ueber den naechsten Schritt
      ------------------------------------------------------------------ */
