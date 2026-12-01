@@ -67,6 +67,7 @@ class CheckoutSetting extends Model
         'languages',
         'guest_frontend_url',
         'confirmation_channel_id',
+        'contact_email',
         'issuer',
         'receipt_logo_context_file_id',
         'receipt_accent_color',
@@ -499,6 +500,20 @@ class CheckoutSetting extends Model
     public function confirmationChannelId(): ?int
     {
         return $this->confirmation_channel_id !== null ? (int) $this->confirmation_channel_id : null;
+    }
+
+    /**
+     * Die Adresse, unter der der Gast das Haus erreicht.
+     *
+     * Steht in jeder Gast-Mail. Ohne eigenen Eintrag gilt die E-Mail aus den
+     * Rechnungsangaben: Sie ist bereits hinterlegt, gehoert demselben Haus und
+     * ist allemal besser als gar keine Adresse. Ist auch die leer, kommt null
+     * zurueck - dann verspricht die Mail lieber nichts, als den Gast an ein
+     * Postfach zu schicken, das niemand liest.
+     */
+    public function kontaktEmail(): ?string
+    {
+        return trim((string) $this->contact_email) ?: $this->issuer()['email'];
     }
 
     /** Basis-URL des Shop-Frontends (Allowlist-Origin für Zahlungs-Rücksprung). */

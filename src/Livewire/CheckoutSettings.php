@@ -67,6 +67,10 @@ class CheckoutSettings extends Component
     // Absender (CRM-Comms-Channel) für Bestellbestätigungen – kein Default
     public ?int $confirmationChannelId = null;
 
+    // Adresse für Gastfragen, steht im Fuß jeder Gast-Mail. Leer = die
+    // E-Mail aus den Rechnungsangaben gilt.
+    public string $contactEmail = '';
+
     // Aussteller-/Rechnungsangaben (Firmendaten fürs Beleg-PDF)
     /** @var array<string,?string> */
     public array $issuer = [];
@@ -110,6 +114,7 @@ class CheckoutSettings extends Component
         $this->languagesCsv           = implode(', ', array_filter($setting->languages(), fn ($l) => $l !== 'de'));
         $this->guestFrontendUrl       = (string) ($setting->guest_frontend_url ?? '');
         $this->confirmationChannelId  = $setting->confirmationChannelId();
+        $this->contactEmail           = (string) ($setting->contact_email ?? '');
         $this->issuer                 = $setting->issuer();
         $this->cancellationEnabled           = $setting->cancellationEnabled();
         $this->cancellationDeadlineHours     = $setting->cancellationDeadlineHours();
@@ -254,6 +259,7 @@ class CheckoutSettings extends Component
             'tableBinding'           => 'required|in:event,slot',
             'guestFrontendUrl'       => 'nullable|url|max:255',
             'confirmationChannelId'  => 'nullable|integer',
+            'contactEmail'           => 'nullable|email|max:190',
             'issuer.email'           => 'nullable|email|max:255',
             'issuer.website'         => 'nullable|string|max:255',
             'cancellationEnabled'          => 'boolean',
@@ -314,6 +320,7 @@ class CheckoutSettings extends Component
             'field_notes'               => $this->fieldNotes,
             'guest_frontend_url'        => trim($this->guestFrontendUrl) ?: null,
             'confirmation_channel_id'   => $this->confirmationChannelId ?: null,
+            'contact_email'             => trim($this->contactEmail) ?: null,
             'issuer'                    => collect(CheckoutSetting::ISSUER_FIELDS)
                 ->mapWithKeys(fn ($f) => [$f => (trim((string) ($this->issuer[$f] ?? '')) ?: null)])
                 ->filter()

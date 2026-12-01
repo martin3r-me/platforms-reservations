@@ -84,5 +84,9 @@ Route::get('/settings/checkout', \Platform\Reservation\Livewire\CheckoutSettings
 Route::get('/settings/receipt-preview', \Platform\Reservation\Http\Controllers\ReceiptPreviewController::class)
     ->name('reservation.settings.receipt-preview');
 
+// Die Bestellbestaetigung als Mail ansehen - ebenfalls ohne echte Bestellung.
+Route::get('/settings/mail-preview', \Platform\Reservation\Http\Controllers\MailPreviewController::class)
+    ->name('reservation.settings.mail-preview');
+
 Route::get('/settings/declarations', \Platform\Reservation\Livewire\DeclarationSettings::class)->name('reservation.settings.declarations');
 Route::get('/settings/holding-classes', \Platform\Reservation\Livewire\HoldingClassSettings::class)->name('reservation.settings.holding-classes');

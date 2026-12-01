@@ -69,7 +69,11 @@ class GastMail
                 $channel,
                 $to,
                 $betreff,
-                view($ansicht, $daten + ['order' => $order])->render(),
+                // Die Kontaktadresse bekommt JEDE Gast-Mail, ohne dass ein
+                // Mailer daran denken muss: Sie gehoert in den Fuss, und den
+                // hat jede. Wer sie vergisst, verspricht dem Gast wieder, er
+                // koenne auf eine Mail antworten, die niemand liest.
+                view($ansicht, $daten + ['order' => $order, 'kontaktEmail' => $settings->kontaktEmail()])->render(),
                 null,
                 [],
                 [

@@ -104,7 +104,7 @@
 
                     <tr>
                         <td style="padding:0 32px 28px; font-size:13px; color:#6b7280;">
-                            Bei Fragen antworten Sie einfach auf diese E-Mail.
+                            @include('reservation::emails.partials.antwort-hinweis')
                         </td>
                     </tr>
                 </table>

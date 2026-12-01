@@ -139,7 +139,7 @@
                     {{-- Fuß --}}
                     <tr>
                         <td style="padding:20px 32px; background-color:#f9fafb; border-top:1px solid #e5e7eb; font-size:12px; color:#9ca3af;">
-                            Vielen Dank &amp; bis zur Veranstaltung! Diese E-Mail wurde automatisch erstellt – bei Fragen antworten Sie bitte direkt auf diese Nachricht.
+                            Vielen Dank &amp; bis zur Veranstaltung! @include('reservation::emails.partials.antwort-hinweis')
                         </td>
                     </tr>
                 </table>
