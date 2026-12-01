@@ -10,10 +10,7 @@
             </p>
         </div>
         <div class="ml-auto shrink-0">
-            <x-nx-button :href="route('reservation.settings.receipt-preview')" target="_blank">
-                @svg('heroicon-o-eye', 'w-4 h-4')
-                <span>Testbeleg ansehen</span>
-            </x-nx-button>
+            @include('reservation::partials.settings.beleg-vorschau')
         </div>
     </div>
 
