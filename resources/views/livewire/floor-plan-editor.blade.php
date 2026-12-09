@@ -27,46 +27,46 @@
             type="text"
             wire:model.live.debounce.600ms="floorPlanName"
             placeholder="Name des Tischplans"
-            class="flex-1 rounded-md border border-[var(--ui-border)] px-3 py-2 text-sm text-[var(--ui-secondary)]"
+            class="flex-1 rounded-md border border-[color:var(--nx-line)] px-3 py-2 text-sm text-[color:var(--nx-text)]"
         />
 
         @if (! $floorPlanId)
-            <x-ui-button variant="primary" size="sm" wire:click="saveFloorPlan" wire:loading.attr="disabled" wire:target="saveFloorPlan">
+            <x-nx-button variant="primary" wire:click="saveFloorPlan" wire:loading.attr="disabled" wire:target="saveFloorPlan">
                 <span wire:loading.remove wire:target="saveFloorPlan" class="flex items-center gap-1">
                     @svg('heroicon-o-check', 'w-4 h-4')
                     <span>Tischplan anlegen</span>
                 </span>
                 <span wire:loading wire:target="saveFloorPlan">Legt an…</span>
-            </x-ui-button>
+            </x-nx-button>
         @endif
 
-        <span wire:loading wire:target="floorPlanName" class="text-xs text-[var(--ui-muted)]">Speichert…</span>
+        <span wire:loading wire:target="floorPlanName" class="text-xs text-[color:var(--nx-muted)]">Speichert…</span>
 
         <span x-show="saved" x-cloak x-transition
-            class="flex items-center gap-1 rounded-md bg-[var(--ui-success-10)] px-2.5 py-1.5 text-sm font-medium text-[var(--ui-success)]">
+            class="flex items-center gap-1 rounded-md bg-[rgba(47,158,68,.12)] px-2.5 py-1.5 text-sm font-medium text-[color:var(--nx-success)]">
             @svg('heroicon-o-check-circle', 'w-4 h-4')
             Gespeichert
         </span>
         @error('floorPlanName')
-            <span class="text-xs text-[var(--ui-danger)]">{{ $message }}</span>
+            <span class="text-xs text-[color:var(--nx-danger)]">{{ $message }}</span>
         @enderror
     </div>
 
     @if ($floorPlanId)
         {{-- Grundriss-Upload --}}
-        <div class="rounded-lg border border-[var(--ui-border)]/60 p-3 space-y-2">
+        <div class="rounded-lg border border-[color:var(--nx-line)] p-3 space-y-2">
             <div class="flex items-center gap-2">
-                @svg('heroicon-o-map', 'w-5 h-5 text-[var(--ui-muted)]')
-                <span class="text-sm font-medium text-[var(--ui-secondary)]">Grundriss (Hintergrundbild)</span>
+                @svg('heroicon-o-map', 'w-5 h-5 text-[color:var(--nx-muted)]')
+                <span class="text-sm font-medium text-[color:var(--nx-text)]">Grundriss (Hintergrundbild)</span>
                 @if ($this->floorPlan?->background_context_file_id)
                     <div class="ml-auto flex items-center gap-2">
-                        <span class="text-xs text-[var(--ui-muted)]">{{ (int) $this->floorPlan->background_rotation }}°</span>
+                        <span class="text-xs text-[color:var(--nx-muted)]">{{ (int) $this->floorPlan->background_rotation }}°</span>
                         <button wire:click="rotateBackground(-90)" type="button" title="Nach links drehen"
-                            class="inline-flex items-center justify-center rounded-md border border-[var(--ui-border)] p-1.5 text-[var(--ui-secondary)] hover:bg-gray-50">
+                            class="inline-flex items-center justify-center rounded-md border border-[color:var(--nx-line)] p-1.5 text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]">
                             @svg('heroicon-o-arrow-uturn-left', 'w-4 h-4')
                         </button>
                         <button wire:click="rotateBackground(90)" type="button" title="Nach rechts drehen"
-                            class="inline-flex items-center justify-center rounded-md border border-[var(--ui-border)] p-1.5 text-[var(--ui-secondary)] hover:bg-gray-50">
+                            class="inline-flex items-center justify-center rounded-md border border-[color:var(--nx-line)] p-1.5 text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]">
                             @svg('heroicon-o-arrow-uturn-right', 'w-4 h-4')
                         </button>
                         {{-- Herunterladen: Der Grundriss liegt sonst nur hier. Öffnet in
@@ -74,12 +74,12 @@
                              mit kurzer Gültigkeit ausgeliefert wird. --}}
                         @if ($url = $this->floorPlan?->backgroundDownloadUrl())
                             <a href="{{ $url }}" target="_blank" rel="noopener" title="Grundriss herunterladen"
-                                class="inline-flex items-center justify-center rounded-md border border-[var(--ui-border)] p-1.5 text-[var(--ui-secondary)] hover:bg-gray-50">
+                                class="inline-flex items-center justify-center rounded-md border border-[color:var(--nx-line)] p-1.5 text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]">
                                 @svg('heroicon-o-arrow-down-tray', 'w-4 h-4')
                             </a>
                         @endif
                         <button wire:click="removeBackground" wire:confirm="Grundriss entfernen?" type="button"
-                            class="inline-flex items-center gap-1.5 rounded-md border border-[var(--ui-border)] bg-white px-3 py-1.5 text-sm font-medium text-[var(--ui-danger)] transition-colors hover:border-[var(--ui-danger)] hover:bg-red-50 dark:bg-gray-900 dark:hover:bg-red-950/30">
+                            class="inline-flex items-center gap-1.5 rounded-md border border-[color:var(--nx-line)] bg-white px-3 py-1.5 text-sm font-medium text-[color:var(--nx-danger)] transition-colors hover:border-[color:var(--nx-line-strong)] hover:bg-[rgba(224,49,49,.08)]">
                             @svg('heroicon-o-trash', 'w-4 h-4')
                             Grundriss entfernen
                         </button>
@@ -95,17 +95,17 @@
         {{-- Atmosphäre-Bilder (Galerie, beliebig viele) --}}
         @if ($this->floorPlan)
             @php $atmosphere = $this->floorPlan->atmosphereImages(); @endphp
-            <div class="rounded-lg border border-[var(--ui-border)]/60 p-3 space-y-2">
+            <div class="rounded-lg border border-[color:var(--nx-line)] p-3 space-y-2">
                 <div class="flex items-center gap-2">
-                    @svg('heroicon-o-photo', 'w-5 h-5 text-[var(--ui-muted)]')
-                    <span class="text-sm font-medium text-[var(--ui-secondary)]">Atmosphäre-Bilder</span>
-                    <span class="ml-auto text-xs text-[var(--ui-muted)]">erscheinen in der Gast-Ansicht / App ({{ count($atmosphere) }})</span>
+                    @svg('heroicon-o-photo', 'w-5 h-5 text-[color:var(--nx-muted)]')
+                    <span class="text-sm font-medium text-[color:var(--nx-text)]">Atmosphäre-Bilder</span>
+                    <span class="ml-auto text-xs text-[color:var(--nx-muted)]">erscheinen in der Gast-Ansicht / App ({{ count($atmosphere) }})</span>
                 </div>
 
                 @if (count($atmosphere))
                     <div class="grid grid-cols-3 gap-2 sm:grid-cols-5">
                         @foreach ($atmosphere as $img)
-                            <div wire:key="atmo-{{ $img['id'] }}" class="relative aspect-square overflow-hidden rounded-lg border border-[var(--ui-border)]/50">
+                            <div wire:key="atmo-{{ $img['id'] }}" class="relative aspect-square overflow-hidden rounded-lg border border-[color:var(--nx-line)]">
                                 <img src="{{ $img['thumbnail'] }}" alt="" class="h-full w-full object-cover" />
                                 <button wire:click="removeAtmosphereImage({{ $img['id'] }})" wire:confirm="Bild entfernen?" type="button"
                                     class="absolute right-1 top-1 rounded-full bg-black/60 px-1.5 text-xs leading-5 text-white hover:bg-black/80">✕</button>
@@ -131,7 +131,7 @@
                  richtig – mit scale() müsste jede Pixelrechnung den Faktor
                  herausteilen. --}}
             <div class="relative" x-data="{ zoom: 100 }">
-            <div class="overflow-auto rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 dark:border-gray-700 dark:bg-gray-900">
+            <div class="overflow-auto rounded-xl border-2 border-dashed border-[color:var(--nx-line-strong)] bg-[color:var(--nx-bg)]">
             <div
                 id="floor-plan-canvas"
                 class="relative"
@@ -189,8 +189,9 @@
                              Elements ist fürs Ziehen reserviert, und das Label
                              bleibt aufrecht statt mitzukippen. --}}
                         <div
-                            class="pointer-events-none absolute inset-0 bg-indigo-600 shadow-md ring-2 ring-white/70 transition-colors group-hover:bg-indigo-500 dark:ring-gray-900/70"
+                            class="pointer-events-none absolute inset-0 shadow-md ring-2 ring-white/70 transition-colors"
                             style="
+                                background: var(--nx-tone-indigo);
                                 border-radius: {{ $table->shape === 'round' ? '50%' : '8px' }};
                                 @if ((int) $table->rotation !== 0) transform: rotate({{ (int) $table->rotation }}deg); @endif
                             "
@@ -202,7 +203,7 @@
                         </div>
 
                         {{-- Kapazitäts-Badge oben rechts, wie in der Shop-Ansicht --}}
-                        <span class="pointer-events-none absolute -right-1.5 -top-1.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-white px-1 text-[9px] font-semibold text-indigo-700 ring-1 ring-indigo-200">
+                        <span class="pointer-events-none absolute -right-1.5 -top-1.5 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-white px-1 text-[9px] font-semibold ring-1 ring-[color:var(--nx-accent)]" style="color: var(--nx-tone-indigo)">
                             {{ $table->capacity }}
                         </span>
 
@@ -216,24 +217,24 @@
                                 data-rotate-handle
                                 x-on:pointerdown.stop
                                 x-on:dblclick.stop
-                                class="absolute -top-9 left-1/2 flex -translate-x-1/2 touch-none items-center gap-0.5 rounded-lg border border-[var(--ui-border)] bg-white px-1 py-0.5 opacity-90 shadow-sm transition hover:opacity-100 dark:bg-gray-900"
+                                class="absolute -top-9 left-1/2 flex -translate-x-1/2 touch-none items-center gap-0.5 rounded-lg border border-[color:var(--nx-line)] bg-white px-1 py-0.5 opacity-90 shadow-sm transition hover:opacity-100"
                             >
                                 <button
                                     type="button"
                                     title="45° nach links"
                                     wire:click="rotateTable({{ $table->id }}, -45)"
-                                    class="inline-flex h-5 w-5 items-center justify-center rounded text-[var(--ui-secondary)] hover:bg-gray-100 dark:hover:bg-gray-800"
+                                    class="inline-flex h-5 w-5 items-center justify-center rounded text-[color:var(--nx-text)] hover:bg-[color:var(--nx-bg)]"
                                 >
                                     @svg('heroicon-o-arrow-uturn-left', 'w-3.5 h-3.5')
                                 </button>
 
-                                <span class="min-w-[2rem] text-center text-[10px] font-medium tabular-nums text-[var(--ui-secondary)]">{{ (int) $table->rotation }}°</span>
+                                <span class="min-w-[2rem] text-center text-[10px] font-medium tabular-nums text-[color:var(--nx-text)]">{{ (int) $table->rotation }}°</span>
 
                                 <button
                                     type="button"
                                     title="45° nach rechts"
                                     wire:click="rotateTable({{ $table->id }}, 45)"
-                                    class="inline-flex h-5 w-5 items-center justify-center rounded text-[var(--ui-secondary)] hover:bg-gray-100 dark:hover:bg-gray-800"
+                                    class="inline-flex h-5 w-5 items-center justify-center rounded text-[color:var(--nx-text)] hover:bg-[color:var(--nx-bg)]"
                                 >
                                     @svg('heroicon-o-arrow-uturn-right', 'w-3.5 h-3.5')
                                 </button>
@@ -245,7 +246,7 @@
                         <div
                             data-resize-handle
                             title="Größe ändern (oder im Formular eintragen)"
-                            class="absolute -bottom-2 -right-2 h-5 w-5 touch-none cursor-se-resize rounded-full border-2 border-indigo-600 bg-white opacity-80 shadow transition hover:scale-110 hover:opacity-100"
+                            class="absolute -bottom-2 -right-2 h-5 w-5 touch-none cursor-se-resize rounded-full border-2 bg-white" style="border-color: var(--nx-tone-indigo) opacity-80 shadow transition hover:scale-110 hover:opacity-100"
                             x-on:pointerdown.stop="startResize($event)"
                         ></div>
                     </div>
@@ -275,7 +276,7 @@
                              transform des aeusseren Elements gehoert der
                              Zieh-Geste, und die Beschriftung soll aufrecht
                              bleiben statt mitzukippen. --}}
-                        <div class="pointer-events-none absolute inset-0 bg-teal-600 shadow-md ring-2 ring-white/70 transition-colors group-hover:bg-teal-500 dark:ring-gray-900/70"
+                        <div class="pointer-events-none absolute inset-0 shadow-md ring-2 ring-white/70 transition-colors" style="background: var(--nx-tone-teal)"
                             style="border-radius: 8px;@if ((int) $station->rotation !== 0) transform: rotate({{ (int) $station->rotation }}deg);@endif"></div>
 
                         <div class="pointer-events-none relative px-1 text-center leading-tight">
@@ -290,17 +291,17 @@
                             data-rotate-handle
                             x-on:pointerdown.stop
                             x-on:dblclick.stop
-                            class="absolute -top-9 left-1/2 flex -translate-x-1/2 touch-none items-center gap-0.5 rounded-lg border border-[var(--ui-border)] bg-white px-1 py-0.5 opacity-90 shadow-sm transition hover:opacity-100 dark:bg-gray-900"
+                            class="absolute -top-9 left-1/2 flex -translate-x-1/2 touch-none items-center gap-0.5 rounded-lg border border-[color:var(--nx-line)] bg-white px-1 py-0.5 opacity-90 shadow-sm transition hover:opacity-100"
                         >
                             <button type="button" title="45° nach links"
                                 wire:click="rotateStation({{ $station->id }}, -45)"
-                                class="inline-flex h-5 w-5 items-center justify-center rounded text-[var(--ui-secondary)] hover:bg-gray-100 dark:hover:bg-gray-800">
+                                class="inline-flex h-5 w-5 items-center justify-center rounded text-[color:var(--nx-text)] hover:bg-[color:var(--nx-bg)]">
                                 @svg('heroicon-o-arrow-uturn-left', 'w-3.5 h-3.5')
                             </button>
-                            <span class="min-w-[2rem] text-center text-[10px] font-medium tabular-nums text-[var(--ui-secondary)]">{{ (int) $station->rotation }}°</span>
+                            <span class="min-w-[2rem] text-center text-[10px] font-medium tabular-nums text-[color:var(--nx-text)]">{{ (int) $station->rotation }}°</span>
                             <button type="button" title="45° nach rechts"
                                 wire:click="rotateStation({{ $station->id }}, 45)"
-                                class="inline-flex h-5 w-5 items-center justify-center rounded text-[var(--ui-secondary)] hover:bg-gray-100 dark:hover:bg-gray-800">
+                                class="inline-flex h-5 w-5 items-center justify-center rounded text-[color:var(--nx-text)] hover:bg-[color:var(--nx-bg)]">
                                 @svg('heroicon-o-arrow-uturn-right', 'w-3.5 h-3.5')
                             </button>
                         </div>
@@ -310,14 +311,14 @@
                         <button type="button"
                             wire:click="entferneStationAusPlan({{ $station->id }})"
                             title="Aus dem Plan nehmen (die Station bleibt bestehen)"
-                            class="absolute -right-1.5 -top-1.5 hidden h-5 w-5 items-center justify-center rounded-full bg-white text-teal-700 shadow ring-1 ring-teal-200 group-hover:flex">
+                            class="absolute -right-1.5 -top-1.5 hidden h-5 w-5 items-center justify-center rounded-full bg-white shadow ring-1 ring-[color:var(--nx-line-strong)]" style="color: var(--nx-tone-teal) group-hover:flex">
                             @svg('heroicon-o-x-mark', 'w-3 h-3')
                         </button>
 
                         <div
                             data-resize-handle
                             title="Größe ändern"
-                            class="absolute -bottom-2 -right-2 h-5 w-5 touch-none cursor-se-resize rounded-full border-2 border-teal-600 bg-white opacity-80 shadow transition hover:scale-110 hover:opacity-100"
+                            class="absolute -bottom-2 -right-2 h-5 w-5 touch-none cursor-se-resize rounded-full border-2 bg-white" style="border-color: var(--nx-tone-teal) opacity-80 shadow transition hover:scale-110 hover:opacity-100"
                             x-on:pointerdown.stop="startResize($event)"
                         ></div>
                     </div>
@@ -326,8 +327,8 @@
                 {{-- Hilfslinien beim Ausrichten. Liegen nach den Tischen im DOM,
                      damit sie darüber sichtbar sind; gesteuert von draggable(). --}}
                 {{-- Ausrichtungslinien: rot gestrichelt wie in PowerPoint --}}
-                <div id="fp-guide-v" class="pointer-events-none absolute top-0 h-full border-l border-dashed border-red-500" style="display: none;"></div>
-                <div id="fp-guide-h" class="pointer-events-none absolute left-0 w-full border-t border-dashed border-red-500" style="display: none;"></div>
+                <div id="fp-guide-v" class="pointer-events-none absolute top-0 h-full border-l border-dashed border-[color:var(--nx-danger)]" style="display: none;"></div>
+                <div id="fp-guide-h" class="pointer-events-none absolute left-0 w-full border-t border-dashed border-[color:var(--nx-danger)]" style="display: none;"></div>
 
                 {{-- Gleiche Abstände: gestrichelte Strecke mit Doppelpfeil in
                      jeder der beiden Lücken, auf Höhe des gezogenen Tischs.
@@ -336,7 +337,7 @@
                 @foreach (['fp-gap-x1', 'fp-gap-x2'] as $gapId)
                     <div id="{{ $gapId }}" class="pointer-events-none absolute flex -translate-y-1/2 items-center" style="display: none;">
                         <span class="h-0 w-0 border-y-[3px] border-r-[5px] border-y-transparent border-r-red-500"></span>
-                        <span class="h-0 flex-1 border-t border-dashed border-red-500"></span>
+                        <span class="h-0 flex-1 border-t border-dashed border-[color:var(--nx-danger)]"></span>
                         <span class="h-0 w-0 border-y-[3px] border-l-[5px] border-y-transparent border-l-red-500"></span>
                     </div>
                 @endforeach
@@ -344,7 +345,7 @@
                 @foreach (['fp-gap-y1', 'fp-gap-y2'] as $gapId)
                     <div id="{{ $gapId }}" class="pointer-events-none absolute flex -translate-x-1/2 flex-col items-center" style="display: none;">
                         <span class="h-0 w-0 border-x-[3px] border-b-[5px] border-x-transparent border-b-red-500"></span>
-                        <span class="w-0 flex-1 border-l border-dashed border-red-500"></span>
+                        <span class="w-0 flex-1 border-l border-dashed border-[color:var(--nx-danger)]"></span>
                         <span class="h-0 w-0 border-x-[3px] border-t-[5px] border-x-transparent border-t-red-500"></span>
                     </div>
                 @endforeach
@@ -356,13 +357,13 @@
             <div class="pointer-events-none absolute inset-0" style="z-index: 30;">
                 <div class="pointer-events-auto absolute bottom-3 left-3 flex items-center gap-2">
                 {{-- Zoom. Mitte zeigt den Wert und setzt zurück. --}}
-                <div class="flex items-center gap-0.5 rounded-lg border border-[var(--ui-border)] bg-white px-1 py-0.5 shadow-sm dark:bg-gray-900">
+                <div class="flex items-center gap-0.5 rounded-lg border border-[color:var(--nx-line)] bg-white px-1 py-0.5 shadow-sm">
                     <button
                         type="button"
                         title="Verkleinern"
                         x-on:click="zoom = Math.max(50, zoom - 25)"
                         :disabled="zoom <= 50"
-                        class="inline-flex h-6 w-6 items-center justify-center rounded text-[var(--ui-secondary)] hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-800"
+                        class="inline-flex h-6 w-6 items-center justify-center rounded text-[color:var(--nx-text)] hover:bg-[color:var(--nx-bg)] disabled:opacity-40"
                     >
                         @svg('heroicon-o-minus', 'w-4 h-4')
                     </button>
@@ -371,7 +372,7 @@
                         type="button"
                         title="Auf 100 % zurücksetzen"
                         x-on:click="zoom = 100"
-                        class="min-w-[3rem] rounded px-1 text-center text-[11px] font-medium tabular-nums text-[var(--ui-secondary)] hover:bg-gray-100 dark:hover:bg-gray-800"
+                        class="min-w-[3rem] rounded px-1 text-center text-[11px] font-medium tabular-nums text-[color:var(--nx-text)] hover:bg-[color:var(--nx-bg)]"
                         x-text="zoom + '%'"
                     ></button>
 
@@ -380,7 +381,7 @@
                         title="Vergrößern"
                         x-on:click="zoom = Math.min(300, zoom + 25)"
                         :disabled="zoom >= 300"
-                        class="inline-flex h-6 w-6 items-center justify-center rounded text-[var(--ui-secondary)] hover:bg-gray-100 disabled:opacity-40 dark:hover:bg-gray-800"
+                        class="inline-flex h-6 w-6 items-center justify-center rounded text-[color:var(--nx-text)] hover:bg-[color:var(--nx-bg)] disabled:opacity-40"
                     >
                         @svg('heroicon-o-plus', 'w-4 h-4')
                     </button>
@@ -392,8 +393,8 @@
                     x-on:click="$store.fpSnap.toggle()"
                     :title="$store.fpSnap.on ? 'Einrasten ausschalten – frei platzieren' : 'Einrasten einschalten'"
                     :class="$store.fpSnap.on
-                        ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'
-                        : 'border-[var(--ui-border)] bg-white text-[var(--ui-muted)] dark:bg-gray-900'"
+                        ? 'border-[color:var(--nx-accent)] bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)]'
+                        : 'border-[color:var(--nx-line)] bg-white text-[color:var(--nx-muted)]'"
                     class="inline-flex h-7 items-center gap-1.5 rounded-lg border px-2 text-[11px] font-medium shadow-sm transition-colors"
                 >
                     @svg('heroicon-o-squares-2x2', 'w-3.5 h-3.5')
@@ -406,8 +407,8 @@
                     wire:click="toggleRoomMode()"
                     @class([
                         'inline-flex h-7 items-center gap-1.5 rounded-lg border px-2 text-[11px] font-medium shadow-sm transition-colors',
-                        'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300' => $roomMode,
-                        'border-[var(--ui-border)] bg-white text-[var(--ui-muted)] dark:bg-gray-900' => ! $roomMode,
+                        'border-[color:var(--nx-accent)] bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)]' => $roomMode,
+                        'border-[color:var(--nx-line)] bg-white text-[color:var(--nx-muted)]' => ! $roomMode,
                     ])
                     title="{{ $roomMode ? 'Zeichnen beenden' : 'Wände über dem Grundriss nachzeichnen' }}"
                 >
@@ -422,8 +423,8 @@
                     wire:click="toggleMarkerMode()"
                     @class([
                         'inline-flex h-7 items-center gap-1.5 rounded-lg border px-2 text-[11px] font-medium shadow-sm transition-colors',
-                        'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300' => $markerMode,
-                        'border-[var(--ui-border)] bg-white text-[var(--ui-muted)] dark:bg-gray-900' => ! $markerMode,
+                        'border-[color:var(--nx-accent)] bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)]' => $markerMode,
+                        'border-[color:var(--nx-line)] bg-white text-[color:var(--nx-muted)]' => ! $markerMode,
                     ])
                     title="{{ $markerMode ? 'Beschriften beenden' : 'Eingang, Bühne, Bar … eintragen' }}"
                 >
@@ -445,7 +446,7 @@
                         wire:click="detectRoom"
                         wire:loading.attr="disabled"
                         wire:target="detectRoom"
-                        class="inline-flex h-7 items-center gap-1.5 rounded-lg border border-[var(--ui-border)] bg-white px-2 text-[11px] font-medium text-[var(--ui-muted)] shadow-sm transition-colors disabled:opacity-50 dark:bg-gray-900"
+                        class="inline-flex h-7 items-center gap-1.5 rounded-lg border border-[color:var(--nx-line)] bg-white px-2 text-[11px] font-medium text-[color:var(--nx-muted)] shadow-sm transition-colors disabled:opacity-50"
                         title="Wände aus dem Grundriss vorschlagen"
                     >
                         <span wire:loading.remove wire:target="detectRoom">@svg('heroicon-o-sparkles', 'w-3.5 h-3.5')</span>
@@ -459,7 +460,7 @@
                         wire:loading.attr="disabled"
                         wire:target="detectEntrances"
                         @disabled(empty($this->roomPaths))
-                        class="inline-flex h-7 items-center gap-1.5 rounded-lg border border-[var(--ui-border)] bg-white px-2 text-[11px] font-medium text-[var(--ui-muted)] shadow-sm transition-colors disabled:opacity-40 dark:bg-gray-900"
+                        class="inline-flex h-7 items-center gap-1.5 rounded-lg border border-[color:var(--nx-line)] bg-white px-2 text-[11px] font-medium text-[color:var(--nx-muted)] shadow-sm transition-colors disabled:opacity-40"
                         title="{{ empty($this->roomPaths) ? 'Erst die Wände – Eingänge werden entlang des Umrisses gesucht' : 'Eingänge in den Wänden vorschlagen' }}"
                     >
                         <span wire:loading.remove wire:target="detectEntrances">@svg('heroicon-o-sparkles', 'w-3.5 h-3.5')</span>
@@ -476,8 +477,8 @@
                         x-on:click="$store.fpBg.toggle()"
                         :title="$store.fpBg.on ? 'Grundriss ausblenden' : 'Grundriss einblenden'"
                         :class="$store.fpBg.on
-                            ? 'border-[var(--ui-border)] bg-white text-[var(--ui-muted)] dark:bg-gray-900'
-                            : 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300'"
+                            ? 'border-[color:var(--nx-line)] bg-white text-[color:var(--nx-muted)]'
+                            : 'border-[color:var(--nx-accent)] bg-[color:var(--nx-accent-soft)] text-[color:var(--nx-accent)]'"
                         class="inline-flex h-7 w-7 items-center justify-center rounded-lg border shadow-sm transition-colors"
                     >
                         <span x-show="$store.fpBg.on">@svg('heroicon-o-eye', 'w-3.5 h-3.5')</span>
@@ -489,7 +490,7 @@
                 {{-- Neuen Tisch hinzufügen: unten rechts, bleibt beim Zoomen sichtbar --}}
                 <button
                     wire:click="openTableForm()"
-                    class="pointer-events-auto absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow hover:bg-indigo-700"
+                    class="pointer-events-auto absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-[color:var(--nx-accent)] px-4 py-2 text-sm font-medium text-[color:var(--nx-on-accent)] shadow transition-colors hover:bg-[color:var(--nx-accent-hover)]"
                 >
                     + Tisch
                 </button>
@@ -497,17 +498,17 @@
             </div>{{-- /Rahmen --}}
     @if ($roomHint)
         {{-- RAUMUMRISS (Versuchsstand) --}}
-        <p class="mt-2 text-center text-xs text-[var(--ui-danger)]">{{ $roomHint }}</p>
+        <p class="mt-2 text-center text-xs text-[color:var(--nx-danger)]">{{ $roomHint }}</p>
     @endif
 
     @if ($markerMode)
         {{-- RAUMUMRISS (Versuchsstand) --}}
-        <p class="mt-2 text-center text-xs text-[var(--ui-muted)]">
+        <p class="mt-2 text-center text-xs text-[color:var(--nx-muted)]">
             In den Plan klicken und beschriften · nah an einer Wand rastet der Punkt darauf ein und öffnet sie (Eingang),<br>mitten im Raum bleibt er frei · ziehen verschiebt · <strong>Ecke ziehen</strong> gibt Theke, Bühne oder Buffet ihre Größe · Rechtsklick für mehr
         </p>
     @elseif ($roomMode)
         {{-- RAUMUMRISS (Versuchsstand) --}}
-        <p class="mt-2 text-center text-xs text-[var(--ui-muted)]">
+        <p class="mt-2 text-center text-xs text-[color:var(--nx-muted)]">
             Von Ecke zu Ecke ziehen zeichnet eine Wand · an einem <strong>gefüllten Ende</strong> geht es weiter ·
             neue Wände richten sich an vorhandenen aus (mit „Einrasten") · <strong>Shift</strong> für schräge Wände<br>
             Hohle Punkte lassen sich verschieben, Alt-Klick löscht · Griff in der Mitte verschiebt den Zug,
@@ -517,7 +518,7 @@
                 class="ml-2 underline">alles löschen</button>
         </p>
     @else
-        <p class="mt-2 text-center text-xs text-[var(--ui-muted)]">
+        <p class="mt-2 text-center text-xs text-[color:var(--nx-muted)]">
                 Tische ziehen zum Positionieren · Ecke ziehen oder Größe im Formular eintragen ·
                 Doppelklick zum Bearbeiten, Duplizieren und Übertragen auf alle
             </p>
@@ -584,17 +585,17 @@
         </div>
 
         {{-- Tisch-Formular: Plattform-Modal statt handgebautes Overlay --}}
-        <x-ui-modal size="md" wire:model="showTableForm" :backdropClosable="true" :escClosable="true">
+        <x-nx-modal size="md" wire:model="showTableForm" :backdropClosable="true" :escClosable="true">
             <x-slot name="header">
                 <div class="flex items-center gap-3">
-                    <div class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600/10">
-                        @svg('heroicon-o-squares-2x2', 'w-5 h-5 text-indigo-600')
+                    <div class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[color:var(--nx-accent-soft)]">
+                        @svg('heroicon-o-squares-2x2', 'w-5 h-5 text-[color:var(--nx-accent)]')
                     </div>
                     <div class="min-w-0">
-                        <h3 class="m-0 text-base font-semibold leading-tight text-[var(--ui-secondary)]">
+                        <h3 class="m-0 text-base font-semibold leading-tight text-[color:var(--nx-text)]">
                             {{ $editingTableId ? 'Tisch bearbeiten' : 'Neuer Tisch' }}
                         </h3>
-                        <p class="m-0 mt-0.5 text-[12px] text-[var(--ui-muted)]">
+                        <p class="m-0 mt-0.5 text-[12px] text-[color:var(--nx-muted)]">
                             Bezeichnung, Kapazität, Form und Größe
                         </p>
                     </div>
@@ -602,12 +603,12 @@
             </x-slot>
 
             <div class="space-y-4">
-                <x-ui-input-text name="tableLabel" label="Label" wire:model="tableLabel" />
+                <x-nx-input-text name="tableLabel" label="Label" wire:model="tableLabel" />
 
                 <div class="grid grid-cols-2 gap-3">
-                    <x-ui-input-number name="tableCapacity" label="Kapazität" wire:model="tableCapacity" min="1" max="50" />
+                    <x-nx-input-number name="tableCapacity" label="Kapazität" wire:model="tableCapacity" min="1" max="50" />
 
-                    <x-ui-input-select
+                    <x-nx-input-select
                         name="tableShape"
                         label="Form"
                         :options="[
@@ -621,56 +622,55 @@
 
                 {{-- Größe: Slider und Zahlenfeld auf denselben Wert; die Höhe
                      folgt automatisch aus Form und Seitenverhältnis. --}}
-                <div class="rounded-xl border border-[var(--ui-border)]/40 bg-[var(--ui-muted-5)]/40 p-3">
+                <div class="rounded-xl border border-[color:var(--nx-line)] bg-[color:var(--nx-hover)] p-3">
                     <div class="flex items-baseline justify-between">
-                        <h4 class="m-0 text-[10px] font-semibold uppercase tracking-wider text-[var(--ui-muted)]">Größe</h4>
-                        <span class="text-[12px] tabular-nums text-[var(--ui-muted)]">{{ $tableSizePct }} % der Planbreite</span>
+                        <h4 class="m-0 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--nx-muted)]">Größe</h4>
+                        <span class="text-[12px] tabular-nums text-[color:var(--nx-muted)]">{{ $tableSizePct }} % der Planbreite</span>
                     </div>
 
                     <div class="mt-2 flex items-center gap-3">
                         <input
                             wire:model.live.debounce.250ms="tableSizePct"
                             type="range" min="2" max="40" step="1"
-                            class="h-1.5 flex-1 cursor-pointer accent-indigo-600"
+                            class="h-1.5 flex-1 cursor-pointer accent-[var(--nx-accent)]"
                         />
                         <div class="w-20 shrink-0">
-                            <x-ui-input-number name="tableSizePct" label="" wire:model.live.debounce.250ms="tableSizePct" min="2" max="40" />
+                            <x-nx-input-number name="tableSizePct" label="" wire:model.live.debounce.250ms="tableSizePct" min="2" max="40" />
                         </div>
                     </div>
-                    @error('tableSizePct') <p class="mt-1 text-xs text-[var(--ui-danger)]">{{ $message }}</p> @enderror
+                    @error('tableSizePct') <p class="mt-1 text-xs text-[color:var(--nx-danger)]">{{ $message }}</p> @enderror
 
                     <div class="mt-3 flex items-center justify-between gap-3">
-                        <p class="m-0 text-[12px] text-[var(--ui-muted)]">
+                        <p class="m-0 text-[12px] text-[color:var(--nx-muted)]">
                             Höhe wird passend zur Form berechnet.
                         </p>
                         <div class="shrink-0">
-                            <x-ui-button
-                                variant="secondary-outline"
-                                size="xs"
+                            <x-nx-button
+                                variant="secondary"
                                 wire:click="applySizeToAll"
                                 wire:confirm="Diese Größe auf alle Tische übertragen?"
-                            >Auf alle Tische</x-ui-button>
+                            >Auf alle Tische</x-nx-button>
                         </div>
                     </div>
 
                     {{-- Ausrichtung: runde Tische sehen gedreht gleich aus. --}}
                     @if ($tableShape !== 'round')
-                        <div class="mt-3 flex items-center justify-between gap-3 border-t border-[var(--ui-border)]/40 pt-3">
+                        <div class="mt-3 flex items-center justify-between gap-3 border-t border-[color:var(--nx-line)] pt-3">
                             <div class="min-w-0">
-                                <h4 class="m-0 text-[10px] font-semibold uppercase tracking-wider text-[var(--ui-muted)]">Ausrichtung</h4>
-                                <p class="m-0 mt-0.5 text-[12px] text-[var(--ui-muted)]">90° stellt quer, 45° diagonal.</p>
+                                <h4 class="m-0 text-[10px] font-semibold uppercase tracking-wider text-[color:var(--nx-muted)]">Ausrichtung</h4>
+                                <p class="m-0 mt-0.5 text-[12px] text-[color:var(--nx-muted)]">90° stellt quer, 45° diagonal.</p>
                             </div>
 
                             <div class="flex shrink-0 items-center gap-1">
                                 <button wire:click="rotateTableBy(-45)" type="button" title="45° nach links"
-                                    class="inline-flex items-center justify-center rounded-md border border-[var(--ui-border)] p-1.5 text-[var(--ui-secondary)] hover:bg-gray-50">
+                                    class="inline-flex items-center justify-center rounded-md border border-[color:var(--nx-line)] p-1.5 text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]">
                                     @svg('heroicon-o-arrow-uturn-left', 'w-4 h-4')
                                 </button>
 
-                                <span class="w-12 text-center text-sm tabular-nums text-[var(--ui-secondary)]">{{ $tableRotation }}°</span>
+                                <span class="w-12 text-center text-sm tabular-nums text-[color:var(--nx-text)]">{{ $tableRotation }}°</span>
 
                                 <button wire:click="rotateTableBy(45)" type="button" title="45° nach rechts"
-                                    class="inline-flex items-center justify-center rounded-md border border-[var(--ui-border)] p-1.5 text-[var(--ui-secondary)] hover:bg-gray-50">
+                                    class="inline-flex items-center justify-center rounded-md border border-[color:var(--nx-line)] p-1.5 text-[color:var(--nx-text)] hover:bg-[color:var(--nx-hover)]">
                                     @svg('heroicon-o-arrow-uturn-right', 'w-4 h-4')
                                 </button>
                             </div>
@@ -694,15 +694,12 @@
                                  ihnen den Ort. Das ist in der Gartenhalle schon
                                  einmal passiert und war nicht mehr zu reparieren. --}}
                             @php($haengenDran = $this->tableBookingCount)
-                            <x-ui-confirm-button
-                                action="deleteTableAndCloseModal"
-                                text="Löschen"
-                                :confirmText="$haengenDran > 0
+                            <x-nx-button variant="danger" wire:click="deleteTableAndCloseModal"
+                                wire:confirm="{{ $haengenDran > 0
                                     ? ($haengenDran === 1 ? '1 Buchung hängt daran – trotzdem löschen?' : $haengenDran . ' Buchungen hängen daran – trotzdem löschen?')
-                                    : 'Wirklich löschen?'"
-                                variant="danger-outline"
-                                size="sm"
-                            />
+                                    : 'Wirklich löschen?' }}">
+                                Löschen
+                            </x-nx-button>
                             @if ($haengenDran > 0)
                                 <p class="m-0 mt-1 text-[11px] text-[color:var(--nx-muted)]">
                                     Die Buchungen bleiben erhalten und behalten den Namen des Tisches – im Saalplan liegt er danach aber nicht mehr.
@@ -715,30 +712,28 @@
 
                     <div class="flex shrink-0 items-center gap-2">
                         @if ($editingTableId)
-                            <x-ui-button
-                                variant="secondary-outline"
-                                size="sm"
+                            <x-nx-button
+                                variant="secondary"
                                 wire:click="duplicateTable"
-                            >Duplizieren</x-ui-button>
+                            >Duplizieren</x-nx-button>
                         @endif
 
-                        <x-ui-button variant="secondary-outline" size="sm" wire:click="$set('showTableForm', false)">
+                        <x-nx-button variant="secondary" wire:click="$set('showTableForm', false)">
                             Abbrechen
-                        </x-ui-button>
+                        </x-nx-button>
 
-                        <x-ui-button
+                        <x-nx-button
                             variant="primary"
-                            size="sm"
                             wire:click="saveTable"
                             wire:loading.attr="disabled"
                             wire:target="saveTable"
-                        >Speichern</x-ui-button>
+                        >Speichern</x-nx-button>
                     </div>
                 </div>
             </x-slot>
-        </x-ui-modal>
+        </x-nx-modal>
     @else
-        <p class="text-sm text-gray-500">Speichere zuerst den Tischplan, um Tische hinzuzufügen.</p>
+        <p class="text-sm text-[color:var(--nx-muted)]">Speichere zuerst den Tischplan, um Tische hinzuzufügen.</p>
     @endif
 
     </div>

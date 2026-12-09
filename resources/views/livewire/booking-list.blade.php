@@ -34,10 +34,10 @@
             @endforeach
         </div>
         <div class="w-40">
-            <x-ui-input-date name="filterDate" size="sm" wire:model.live="filterDate" />
+            <x-nx-input-date name="filterDate" size="sm" wire:model.live="filterDate" />
         </div>
         <div class="ml-auto w-64">
-            <x-ui-input-text name="search" size="sm" wire:model.live.debounce.300ms="search" placeholder="Suchen…" />
+            <x-nx-input-text name="search" size="sm" wire:model.live.debounce.300ms="search" placeholder="Suchen…" />
         </div>
     </div>
 

@@ -181,7 +181,7 @@
         class="rounded-md px-2 py-1 text-xs font-medium text-white"
         style="background: #d97706;">Übernehmen</button>
     <button type="button" wire:click="discardMarkerProposal"
-        class="rounded-md px-2 py-1 text-xs text-[var(--ui-muted)] hover:bg-gray-50">Verwerfen</button>
+        class="rounded-md px-2 py-1 text-xs text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]">Verwerfen</button>
 </div>
 
 {{-- Anfrage zum Wand-Vorschlag. Liegt über allem, damit sie in jedem Modus
@@ -196,7 +196,7 @@
         class="rounded-md px-2 py-1 text-xs font-medium text-white"
         style="background: #d97706;">Übernehmen</button>
     <button type="button" wire:click="discardRoomProposal"
-        class="rounded-md px-2 py-1 text-xs text-[var(--ui-muted)] hover:bg-gray-50">Verwerfen</button>
+        class="rounded-md px-2 py-1 text-xs text-[color:var(--nx-muted)] hover:bg-[color:var(--nx-hover)]">Verwerfen</button>
 </div>
 
 {{-- Fläche zum Setzen einer Beschriftung --}}
@@ -218,7 +218,7 @@
 
          Die Verschiebung richtet sich nach der Lage: Am Rand würde ein mittig
          ausgerichtetes Menü aus dem Plan ragen, und der Rahmen schneidet ab. --}}
-    class="absolute rounded-lg border border-[var(--ui-border)] bg-white p-2 shadow-lg"
+    class="absolute rounded-lg border border-[color:var(--nx-line)] bg-white p-2 shadow-lg"
     style="display: none; z-index: 26; pointer-events: auto;"
     :style="neu ? {
         left: (neu.x * 100) + '%',
@@ -231,15 +231,15 @@
         @foreach (['Eingang', 'Bühne', 'Bar', 'Buffet', 'Theke'] as $vorschlag)
             <button type="button"
                 x-on:click="markerAnlegen(@js($vorschlag))"
-                class="rounded-full border border-[var(--ui-border)] px-2 py-0.5 text-[11px] hover:bg-gray-50">{{ $vorschlag }}</button>
+                class="rounded-full border border-[color:var(--nx-line)] px-2 py-0.5 text-[11px] hover:bg-[color:var(--nx-hover)]">{{ $vorschlag }}</button>
         @endforeach
     </div>
     {{-- Räume unterscheiden sich; die Vorschläge decken den Normalfall ab,
          der Rest wird eingetippt. --}}
     <form x-on:submit.prevent="markerAnlegen(frei)" class="mt-2 flex gap-1">
         <input x-model="frei" type="text" maxlength="40" placeholder="eigener Text"
-            class="w-32 rounded border border-[var(--ui-border)] px-2 py-0.5 text-[11px]">
-        <button type="submit" class="rounded border border-[var(--ui-border)] px-2 text-[11px] hover:bg-gray-50">OK</button>
+            class="w-32 rounded border border-[color:var(--nx-line)] px-2 py-0.5 text-[11px]">
+        <button type="submit" class="rounded border border-[color:var(--nx-line)] px-2 text-[11px] hover:bg-[color:var(--nx-hover)]">OK</button>
     </form>
 </div>
 
@@ -248,7 +248,7 @@
     x-show="markerMenu"
     x-on:click.stop
     x-on:pointerdown.stop
-    class="absolute rounded-lg border border-[var(--ui-border)] bg-white py-1 shadow-lg"
+    class="absolute rounded-lg border border-[color:var(--nx-line)] bg-white py-1 shadow-lg"
     style="display: none; z-index: 26; pointer-events: auto;"
     :style="markerMenu ? {
         left: (markerMenu.x * 100) + '%',
@@ -259,18 +259,18 @@
 >
     <button type="button"
         x-on:click="oeffnungUmschalten(markerMenu.mi)"
-        class="flex w-full items-center gap-2 whitespace-nowrap px-3 py-1.5 text-left text-xs hover:bg-gray-50"
+        class="flex w-full items-center gap-2 whitespace-nowrap px-3 py-1.5 text-left text-xs hover:bg-[color:var(--nx-hover)]"
         x-text="markers[markerMenu?.mi]?.gap ? 'Wand wieder schließen' : 'Wand hier öffnen'"
     ></button>
     <button type="button"
         x-show="markers[markerMenu?.mi]?.w || markers[markerMenu?.mi]?.h"
         x-on:click="flaecheEntfernen(markerMenu.mi)"
-        class="flex w-full items-center gap-2 whitespace-nowrap px-3 py-1.5 text-left text-xs hover:bg-gray-50"
+        class="flex w-full items-center gap-2 whitespace-nowrap px-3 py-1.5 text-left text-xs hover:bg-[color:var(--nx-hover)]"
         style="display: none;"
     >Fläche entfernen</button>
     <button type="button"
         x-on:click="markerLoeschen(markerMenu.mi)"
-        class="flex w-full items-center gap-2 whitespace-nowrap px-3 py-1.5 text-left text-xs text-[var(--ui-danger)] hover:bg-red-50"
+        class="flex w-full items-center gap-2 whitespace-nowrap px-3 py-1.5 text-left text-xs text-[color:var(--nx-danger)] hover:bg-[rgba(224,49,49,.08)]"
     >
         @svg('heroicon-o-trash', 'w-3.5 h-3.5')
         <span>Löschen</span>
@@ -338,7 +338,7 @@
              Menü – der Klick auf "Zug löschen" käme sonst nie an. --}}
         x-on:pointerdown.stop
         x-on:click.stop
-        class="absolute rounded-lg border border-[var(--ui-border)] bg-white py-1 shadow-lg"
+        class="absolute rounded-lg border border-[color:var(--nx-line)] bg-white py-1 shadow-lg"
         style="display: none; z-index: 25; pointer-events: auto;"
         :style="menu ? {
             left: (menu.x * 100) + '%',
@@ -350,7 +350,7 @@
         <button
             type="button"
             x-on:click="pfadLoeschen(menu.pi)"
-            class="flex w-full items-center gap-2 whitespace-nowrap px-3 py-1.5 text-left text-xs text-[var(--ui-danger)] hover:bg-red-50"
+            class="flex w-full items-center gap-2 whitespace-nowrap px-3 py-1.5 text-left text-xs text-[color:var(--nx-danger)] hover:bg-[rgba(224,49,49,.08)]"
         >
             @svg('heroicon-o-trash', 'w-3.5 h-3.5')
             <span>Zug löschen</span>

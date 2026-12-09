@@ -36,7 +36,7 @@
             @if ($this->printers->isEmpty())
                 <p class="m-0 text-sm text-[color:var(--nx-muted)]">Kein Drucker verfügbar.</p>
             @else
-                <x-ui-input-select
+                <x-nx-input-select
                     name="selectedPrinterId"
                     label="Drucker"
                     :options="$this->printers->map(fn ($p) => ['value' => $p->id, 'label' => $p->name])->values()->all()"
@@ -49,7 +49,7 @@
             @if ($this->printerGroups->isEmpty())
                 <p class="m-0 text-sm text-[color:var(--nx-muted)]">Keine Drucker-Gruppe verfügbar.</p>
             @else
-                <x-ui-input-select
+                <x-nx-input-select
                     name="selectedPrinterGroupId"
                     label="Drucker-Gruppe"
                     :options="$this->printerGroups->map(fn ($g) => ['value' => $g->id, 'label' => $g->name])->values()->all()"

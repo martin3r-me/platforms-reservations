@@ -373,13 +373,13 @@
 
         <x-slot name="footer">
             @if ($event->share_token)
-                <x-ui-confirm-button
-                    action="revokeShareLink"
-                    text="Zurückziehen"
-                    confirmTitle="Zugang zurückziehen?"
-                    confirmText="Der Link wird sofort ungültig. Wer ihn hat, kommt nicht mehr hinein."
-                    confirmButtonText="Zurückziehen"
-                />
+                {{-- Rueckfrage als Dialog statt als zweiter Klick auf denselben
+                     Knopf: Der Satz, auf den es ankommt ("der Link wird sofort
+                     ungueltig"), stand vorher als Beschriftung IM Knopf. --}}
+                <x-nx-button variant="danger" wire:click="revokeShareLink"
+                    wire:confirm="Zugang zurückziehen? Der Link wird sofort ungültig – wer ihn hat, kommt nicht mehr hinein.">
+                    Zurückziehen
+                </x-nx-button>
             @endif
             <x-nx-button variant="primary" wire:click="issueShareLink()">
                 {{ $event->share_token ? 'Neu erzeugen' : 'Zugang erstellen' }}
