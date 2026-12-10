@@ -16,7 +16,7 @@ Ein Termin ist eine Veranstaltung mit Datum, Bestellschluss, mindestens einer Pa
 | **Entwurf** | nein | nein | Neu angelegt, dupliziert oder importiert |
 | **Bald verfügbar** | ja, mit Hinweis | nein | Der Termin steht fest, der Vorverkauf hat noch nicht begonnen |
 | **Veröffentlicht** | ja | ja, bis zum Bestellschluss | Der Vorverkauf läuft |
-| **Bestellschluss** | ja, mit Hinweis | nein | Von Hand geschlossen, oder als Anzeige nach Ablauf der Frist |
+| **Bestellschluss** | ja, mit Hinweis | nein | Von Hand geschlossen, durch „Abend abschließen“, oder als Anzeige nach Ablauf der Frist |
 | **Abgesagt** | ja, rot markiert | nein | Die Veranstaltung findet nicht statt |
 
 Nur **Veröffentlicht** erlaubt Bestellungen, und auch dann nur bis zum Bestellschluss. Alle anderen Status sind Anzeige.

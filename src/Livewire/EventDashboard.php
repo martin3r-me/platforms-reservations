@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Platform\Reservation\Enums\EventStatus;
 use Platform\Reservation\Livewire\Concerns\ChangesBookingStatus;
 use Platform\Reservation\Livewire\Concerns\PrintsBookingReceipt;
 use Platform\Reservation\Livewire\Concerns\ShowsBookingDetail;
@@ -524,7 +525,8 @@ class EventDashboard extends Component
     }
 
     /**
-     * Alle bestaetigten Buchungen des Termins auf "abgeschlossen".
+     * Alle bestaetigten Buchungen des Termins auf "abgeschlossen", und der
+     * Shop geht zu (Status "Bestellschluss").
      *
      * Der Griff am Ende des Abends: Die Fehlenden sind einzeln als No-Show
      * markiert, der Rest war da. Bewusst als ein Schritt und nicht als
@@ -533,29 +535,29 @@ class EventDashboard extends Component
      *
      * Team-Grenze doppelt: $this->event laeuft ueber forTeam()->findOrFail()
      * (404 bei fremdem Termin), und auf Booking liegt der globale Team-Scope
-     * aus BelongsToTeam.
-     *
-     * Massenupdate statt Schleife: "abgeschlossen" loest keinen Bon-Druck aus
-     * (Booking::booted druckt nur bei "bestaetigt"), es geht hier also kein
-     * Modell-Ereignis verloren, auf das etwas hoert.
+     * aus BelongsToTeam. Die Regel selbst steht am Modell.
      */
     public function confirmCloseEvent(): void
     {
-        $this->event; // Team-Scope pruefen, bevor irgendetwas geschrieben wird
-
-        $anzahl = Booking::where('event_id', $this->eventId)
-            ->where('status', Booking::STATUS_CONFIRMED)
-            ->update(['status' => Booking::STATUS_COMPLETED]);
+        $event    = $this->event;
+        $warOffen = $event->status === EventStatus::Published;
+        $anzahl   = $event->abendAbschliessen();
 
         $this->showCloseEventModal = false;
         $this->afterBookingStatusChanged();
-        unset($this->offeneAusstehende);
+        unset($this->offeneAusstehende, $this->event);
 
-        session()->flash('booking_message', $anzahl === 0
+        $meldung = $anzahl === 0
             ? 'Es war keine bestätigte Buchung mehr offen.'
             : ($anzahl === 1
                 ? 'Eine Buchung wurde auf Abgeschlossen gesetzt.'
-                : $anzahl . ' Buchungen wurden auf Abgeschlossen gesetzt.'));
+                : $anzahl . ' Buchungen wurden auf Abgeschlossen gesetzt.');
+
+        if ($warOffen) {
+            $meldung .= ' Der Termin steht jetzt auf Bestellschluss – im Shop kann niemand mehr bestellen.';
+        }
+
+        session()->flash('booking_message', $meldung);
     }
 
     /**

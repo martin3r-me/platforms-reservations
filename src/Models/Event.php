@@ -10,6 +10,7 @@ use Platform\Reservation\Models\Concerns\BelongsToTeam;
 use Platform\Reservation\Models\Concerns\HasContextImage;
 use Symfony\Component\Uid\UuidV7;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 
@@ -150,6 +151,41 @@ class Event extends Model
         }
 
         return (int) $offene > 0;
+    }
+
+    /**
+     * „Abend abschließen": alle bestätigten Buchungen auf abgeschlossen, und
+     * der Shop geht zu.
+     *
+     * Das zweite fehlte. Die Frist allein schließt den Shop nicht verlässlich:
+     * Wer sie auf das Ende des Abends gelegt hat oder den Abend vor ihrem
+     * Ablauf abschließt, hatte einen abgeschlossenen Abend, in den Gäste
+     * weiter hineinbestellen konnten. Darum wird hier der Status gesetzt –
+     * der gilt unabhängig von der Uhr.
+     *
+     * Nur aus „Veröffentlicht" heraus: Entwurf, Angekündigt und Abgesagt
+     * lassen ohnehin keine Bestellung zu und sollen bleiben, was sie sind.
+     * Das Backoffice bucht weiterhin nach – das ist dort Absicht.
+     *
+     * Massenupdate statt Schleife: „abgeschlossen" löst keinen Bon-Druck aus
+     * (Booking::booted druckt nur bei „bestätigt"), es geht also kein
+     * Modell-Ereignis verloren, auf das etwas hört.
+     *
+     * @return int Anzahl der abgeschlossenen Buchungen
+     */
+    public function abendAbschliessen(): int
+    {
+        return DB::transaction(function () {
+            $anzahl = $this->bookings()
+                ->where('status', Booking::STATUS_CONFIRMED)
+                ->update(['status' => Booking::STATUS_COMPLETED]);
+
+            if ($this->status === EventStatus::Published) {
+                $this->update(['status' => self::STATUS_CLOSED]);
+            }
+
+            return $anzahl;
+        });
     }
 
     /**

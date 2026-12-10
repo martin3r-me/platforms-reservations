@@ -7,6 +7,7 @@
     $zuSchliessen = $this->offeneBestaetigte;
     $bleibenOffen = $this->offeneAusstehende;
     $inZukunft    = $this->event->date?->isFuture() ?? false;
+    $shopGehtZu   = $this->event->status === \Platform\Reservation\Enums\EventStatus::Published;
 @endphp
 <x-nx-modal size="sm" wire:model="showCloseEventModal">
     <x-slot name="header">
@@ -41,6 +42,15 @@
                 <x-nx-callout variant="warning">
                     <strong>{{ $bleibenOffen }}</strong> {{ $bleibenOffen === 1 ? 'ausstehende Buchung bleibt' : 'ausstehende Buchungen bleiben' }}
                     unverändert – dort ist keine Zahlung verbucht.
+                </x-nx-callout>
+            @endif
+
+            {{-- Der Abschluss schließt auch den Shop. Steht hier, weil es die
+                 einzige Folge ist, die ein Gast zu sehen bekommt. --}}
+            @if ($shopGehtZu)
+                <x-nx-callout variant="info">
+                    Der Termin geht auf <strong>Bestellschluss</strong>: Im Shop kann danach niemand mehr bestellen.
+                    Im Backoffice lässt sich weiterhin von Hand nachbuchen.
                 </x-nx-callout>
             @endif
 

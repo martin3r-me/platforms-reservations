@@ -64,7 +64,7 @@ In der Buchungsliste des Termins lassen sich Buchungen umsetzen:
 
 Das Zurücknehmen zielt bewusst nicht immer auf *Bestätigt*: Eine unbezahlte Buchung als bestätigt zu führen, würde einen Zahlungseingang behaupten, den es nicht gab.
 
-**Abend abschließen** setzt alle *bestätigten* Buchungen des Termins auf *Abgeschlossen*. Ausstehende und nicht erschienene bleiben, wie sie sind. Das geschieht bewusst von Hand, nicht automatisch, damit das Haus entscheidet, wann der Abend zu ist.
+**Abend abschließen** setzt alle *bestätigten* Buchungen des Termins auf *Abgeschlossen*. Ausstehende und nicht erschienene bleiben, wie sie sind. Ein veröffentlichter Termin geht dabei auf *Bestellschluss*: Im Shop kann danach niemand mehr bestellen, im Backoffice lässt sich weiterhin von Hand nachbuchen. Das geschieht bewusst von Hand, nicht automatisch, damit das Haus entscheidet, wann der Abend zu ist.
 
 Statuswechsel am Abend lösen **keinen zweiten Bon** aus. Nur der Übergang auf *Bestätigt* druckt.
 
