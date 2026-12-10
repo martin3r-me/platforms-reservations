@@ -85,5 +85,67 @@
             An einem Veranstaltungsabend kommen schnell hunderte Bestellungen zusammen – viele Kanzleien
             wollen dann eine Summe pro Tag mit dem Veranstaltungsnamen als Buchungstext.
         </p>
+
+        {{-- Erstattungen. Vier Fragen, die jede Kanzlei anders beantwortet –
+             deshalb Einstellungen. Die Vorgaben sind die haeufigste Antwort:
+             Erloes mindern, am Tag der Erstattung, Verweis im Text. --}}
+        <div class="space-y-4 border-t border-[color:var(--nx-line)] pt-4">
+            <div>
+                <h3 class="m-0 text-xs font-semibold text-[color:var(--nx-text)]">Erstattungen und Rückbelastungen</h3>
+                <p class="m-0 mt-1 text-[11px] text-[color:var(--nx-muted)]">
+                    Geht Geld zurück, bekommt der Stapel eine Gegenbuchung – der ursprüngliche Umsatz bleibt stehen.
+                    Wie sie aussieht, legt die Kanzlei fest. Ein Storno vor dem Veranstaltungstag erzeugt keine Zeile:
+                    Dort ist nie ein Umsatz gebucht worden.
+                </p>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <x-nx-input-text name="datevErstattung7" label="Konto für Erstattungen 7 %" wire:model="datevErstattung7" placeholder="leer = Erlöskonto 7 %" />
+                <x-nx-input-text name="datevErstattung19" label="Konto für Erstattungen 19 %" wire:model="datevErstattung19" placeholder="leer = Erlöskonto 19 %" />
+            </div>
+            <p class="m-0 text-[11px] text-[color:var(--nx-muted)]">
+                Leer lassen, wenn die Erstattung den Erlös auf demselben Konto mindern soll. Eigene Konten nur
+                eintragen, wenn die Kanzlei Erlösschmälerungen getrennt führt.
+            </p>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <x-nx-input-select
+                    name="datevErstattungDatum"
+                    label="Belegdatum der Gegenbuchung"
+                    :options="[
+                        ['value' => 'erstattung', 'label' => 'Tag der Erstattung'],
+                        ['value' => 'original', 'label' => 'Tag der ursprünglichen Buchung'],
+                    ]"
+                    wire:model="datevErstattungDatum"
+                />
+                <x-nx-input-select
+                    name="datevErstattungVerweis"
+                    label="Verweis auf die ursprüngliche Buchung"
+                    :options="[
+                        ['value' => 'text', 'label' => 'Im Buchungstext („Erstattung zu Beleg 123“)'],
+                        ['value' => 'beleg', 'label' => 'Gleiche Belegnummer'],
+                        ['value' => 'beleg_zusatz', 'label' => 'Belegnummer mit Zusatz („123-E“)'],
+                    ]"
+                    wire:model="datevErstattungVerweis"
+                />
+            </div>
+
+            <label class="flex cursor-pointer items-start gap-2">
+                <input wire:model.live="datevRueckbelastungGetrennt" type="checkbox" class="mt-0.5 rounded-[4px] accent-[var(--nx-accent)]" />
+                <span>
+                    <span class="block text-sm text-[color:var(--nx-text)]">Rückbelastungen der Bank getrennt ausweisen</span>
+                    <span class="block text-[11px] text-[color:var(--nx-muted)]">
+                        Eigene Zeile mit dem Text „Rückbelastung“ statt „Erstattung“. Ohne Haken stehen beide gleich im Stapel.
+                    </span>
+                </span>
+            </label>
+
+            @if ($datevRueckbelastungGetrennt)
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <x-nx-input-text name="datevRueckbelastung7" label="Konto für Rückbelastungen 7 %" wire:model="datevRueckbelastung7" placeholder="leer = wie Erstattung" />
+                    <x-nx-input-text name="datevRueckbelastung19" label="Konto für Rückbelastungen 19 %" wire:model="datevRueckbelastung19" placeholder="leer = wie Erstattung" />
+                </div>
+            @endif
+        </div>
     </div>
 </x-nx-card>

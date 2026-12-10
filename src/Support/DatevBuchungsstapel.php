@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Platform\Reservation\Models\Booking;
 use Platform\Reservation\Models\CheckoutSetting;
+use Platform\Reservation\Models\Refund;
 
 /**
  * Buchungsstapel im DATEV-Format (EXTF) aus Buchungen erzeugen.
@@ -32,6 +33,10 @@ use Platform\Reservation\Models\CheckoutSetting;
  * Nur BEZAHLTE Umsätze: bestätigte und abgeschlossene Buchungen, dieselbe
  * Abgrenzung wie in den Finanzen. Ausstehende oder stornierte Bestellungen
  * gehören nicht in die Buchhaltung.
+ *
+ * Was ZURÜCKGING, steht als Gegenbuchung dabei – siehe {@see saetze()}. Bis
+ * zum 10.12.2026 kannte der Stapel keine Erstattungen: Eine Teilerstattung
+ * ging mit dem vollen Betrag hinaus.
  */
 class DatevBuchungsstapel
 {
@@ -56,13 +61,14 @@ class DatevBuchungsstapel
         CheckoutSetting $einst,
         CarbonImmutable $von,
         CarbonImmutable $bis,
+        ?Collection $rueckfluesse = null,
     ): string {
         $zeilen = [
             self::kopfzeile($einst, $von, $bis),
             self::ueberschriften(),
         ];
 
-        foreach (self::saetze($bookings, $einst) as $satz) {
+        foreach (self::saetze($bookings, $einst, $rueckfluesse) as $satz) {
             $zeilen[] = self::zeile($satz);
         }
 
@@ -74,16 +80,28 @@ class DatevBuchungsstapel
     }
 
     /**
-     * Buchungssätze aus den Buchungen.
+     * Buchungssätze aus den Buchungen und den Rückflüssen.
      *
      * Je Steuersatz eine Zeile: Ein Bundle zerfällt beim Bestellen in
      * Bestandteile mit eigenen Sätzen, und 7 % und 19 % gehören auf
      * verschiedene Erlöskonten.
      *
+     * RÜCKFLÜSSE (Erstattungen, Rückbelastungen) stehen als eigene Zeilen im
+     * Haben des Geldkontos. Der Umsatz selbst bleibt dabei, wie er war: Eine
+     * Teilerstattung kürzt nicht die ursprüngliche Zeile, sie bekommt eine
+     * Gegenbuchung. Welches Konto, welches Datum und wie auf das Original
+     * verwiesen wird, steht in den Einstellungen – das entscheidet die
+     * Kanzlei, nicht PausePlus.
+     *
+     * Der Aufrufer reicht die Rückflüsse herein, die in den Zeitraum gehören
+     * ({@see Refund}, mit order.bookings.items). Ohne sie entsteht der Stapel
+     * wie bisher.
+     *
      * @param  Collection<int, Booking>  $bookings
+     * @param  Collection<int, Refund>|null  $rueckfluesse
      * @return array<int, array<string, string>>
      */
-    public static function saetze(Collection $bookings, CheckoutSetting $einst): array
+    public static function saetze(Collection $bookings, CheckoutSetting $einst, ?Collection $rueckfluesse = null): array
     {
         // Abgrenzung aus den Einstellungen (CheckoutSetting::umsatzStatus) und
         // nicht aus einer eigenen Konstante: Sonst stuende im Stapel eine
@@ -91,7 +109,7 @@ class DatevBuchungsstapel
         // Kanzlei.
         $umsatzStatus = $einst->umsatzStatus();
 
-        $relevant = $bookings->filter(fn (Booking $b) => in_array($b->status, $umsatzStatus, true));
+        $relevant = $bookings->filter(fn (Booking $b) => self::originalImStapel($b, $umsatzStatus));
 
         $tagessummen = $einst->datev_modus === CheckoutSetting::DATEV_TAGESSUMME;
 
@@ -109,13 +127,13 @@ class DatevBuchungsstapel
 
                 if (! isset($roh[$schluessel])) {
                     $roh[$schluessel] = [
-                        'datum'   => $datum,
-                        'satz'    => $satz,
-                        'betrag'  => 0.0,
-                        'beleg'   => $tagessummen ? $datum->format('dmY') : (string) $booking->id,
-                        'text'    => $tagessummen
-                            ? trim('PausePlus ' . ($booking->event?->name ?? ''))
-                            : trim(($booking->event?->name ? $booking->event->name . ' ' : '') . $booking->guest_name),
+                        'datum'      => $datum,
+                        'satz'       => $satz,
+                        'rang'       => 0,
+                        'betrag'     => 0.0,
+                        'gegenkonto' => self::erloeskonto($einst, $satz),
+                        'beleg'      => self::belegOriginal($booking, $tagessummen),
+                        'text'       => self::textOriginal($booking, $tagessummen),
                     ];
                 }
 
@@ -123,8 +141,13 @@ class DatevBuchungsstapel
             }
         }
 
+        foreach (self::rueckflussZeilen($rueckfluesse ?? collect(), $einst, $umsatzStatus, $tagessummen) as $schluessel => $eintrag) {
+            $roh['r|' . $schluessel] = $eintrag;
+        }
+
         // Nach Datum und Steuersatz sortieren – so liest es sich in der Kanzlei.
-        uasort($roh, fn ($a, $b) => [$a['datum']->timestamp, $a['satz']] <=> [$b['datum']->timestamp, $b['satz']]);
+        // Am selben Tag steht der Umsatz vor dem, was davon zurückging.
+        uasort($roh, fn ($a, $b) => [$a['datum']->format('Ymd'), $a['rang'], $a['satz']] <=> [$b['datum']->format('Ymd'), $b['rang'], $b['satz']]);
 
         $saetze = [];
 
@@ -140,7 +163,7 @@ class DatevBuchungsstapel
                 'umsatz'      => number_format(abs($betrag), 2, ',', ''),
                 'soll_haben'  => $betrag >= 0 ? 'S' : 'H',
                 'konto'       => (string) $einst->datev_geldkonto,
-                'gegenkonto'  => self::erloeskonto($einst, $eintrag['satz']),
+                'gegenkonto'  => $eintrag['gegenkonto'],
                 'belegdatum'  => $eintrag['datum']->format('dm'),
                 'belegfeld1'  => mb_substr($eintrag['beleg'], 0, 36),
                 'buchungstext'=> mb_substr(self::sauber($eintrag['text']), 0, 60),
@@ -149,6 +172,172 @@ class DatevBuchungsstapel
         }
 
         return $saetze;
+    }
+
+    /**
+     * Steht der Umsatz dieser Buchung im Stapel?
+     *
+     * Der Normalfall ist die Abgrenzung der Finanzen: bestätigt und
+     * abgeschlossen. Dazu kommt EIN Fall, den es vorher nicht gab – die
+     * Buchung, die erst NACH dem Abend storniert wurde, weil das Geld
+     * zurückging (späte Erstattung, Rückbelastung der Bank). Ihr Umsatz stand
+     * im Stapel des Veranstaltungsmonats und ist dort gebucht. Fiele er jetzt
+     * heraus, fehlte er bei einem erneuten Export, und die Gegenbuchung am Tag
+     * der Erstattung stünde ohne Original da. Also bleibt er, und der
+     * Rückfluss gleicht ihn aus.
+     *
+     * Das Storno VOR dem Abend bleibt, wie es war: nichts im Stapel, weder
+     * Umsatz noch Gegenbuchung. Dort ist nie etwas gebucht worden.
+     *
+     * @param  array<int, string>  $umsatzStatus
+     * @param  Collection<int, Refund>|null  $rueckfluesse  die der Bestellung
+     */
+    protected static function originalImStapel(Booking $booking, array $umsatzStatus, ?Collection $rueckfluesse = null): bool
+    {
+        if (in_array($booking->status, $umsatzStatus, true)) {
+            return true;
+        }
+
+        if ($booking->status !== Booking::STATUS_CANCELLED || ! $booking->date) {
+            return false;
+        }
+
+        // Erst hier nachsehen, nur für Stornierte: Der Normalfall oben soll
+        // nicht für jede Buchung die Rückflüsse nachladen.
+        $rueckfluesse ??= $booking->order?->refunds;
+
+        if (! $rueckfluesse) {
+            return false;
+        }
+
+        $abend = $booking->date->format('Ymd');
+
+        return $rueckfluesse->contains(fn (Refund $r) => $r->booked_at && $r->booked_at->format('Ymd') > $abend);
+    }
+
+    /**
+     * Die Gegenbuchungen zu den Rückflüssen.
+     *
+     * Ein Rückfluss hängt an der BESTELLUNG, der Stapel rechnet je Buchung und
+     * Steuersatz. Welche Position gemeint war, weiß bei einer Teilerstattung
+     * niemand – Mollie nennt einen Betrag, keinen Artikel. Der Betrag wird
+     * deshalb im Verhältnis der Umsätze verteilt; der letzte Anteil nimmt den
+     * Rundungsrest, damit die Summe der Zeilen auf den Cent dem entspricht,
+     * was zurückging.
+     *
+     * Ohne Original keine Gegenbuchung: Steht von der Bestellung nichts im
+     * Stapel (Storno vor dem Abend), wäre die Zeile ein Minus ohne Plus.
+     *
+     * @param  Collection<int, Refund>  $rueckfluesse
+     * @param  array<int, string>  $umsatzStatus
+     * @return array<string, array<string, mixed>>
+     */
+    protected static function rueckflussZeilen(Collection $rueckfluesse, CheckoutSetting $einst, array $umsatzStatus, bool $tagessummen): array
+    {
+        $amOriginaltag = $einst->datevErstattungDatum() === CheckoutSetting::DATEV_DATUM_ORIGINAL;
+        $verweis       = $einst->datevErstattungVerweis();
+        $roh           = [];
+
+        foreach ($rueckfluesse as $rueckfluss) {
+            $order = $rueckfluss->order;
+
+            if (! $order || ! $rueckfluss->booked_at) {
+                continue;
+            }
+
+            $alle = $order->relationLoaded('refunds') ? $order->refunds : $order->refunds()->get();
+
+            // Anteile: je Buchung und Steuersatz, nur von dem, was im Stapel steht.
+            $anteile = [];
+
+            foreach ($order->bookings as $booking) {
+                if (! self::originalImStapel($booking, $umsatzStatus, $alle)) {
+                    continue;
+                }
+
+                foreach ($booking->items as $item) {
+                    $satz = (float) $item->tax_rate;
+                    $k    = $booking->id . '|' . $satz;
+
+                    $anteile[$k] ??= ['booking' => $booking, 'satz' => $satz, 'umsatz' => 0.0];
+                    $anteile[$k]['umsatz'] += (float) $item->unit_price * (int) $item->quantity;
+                }
+            }
+
+            $anteile = array_filter($anteile, fn ($a) => $a['umsatz'] > 0.0);
+            $gesamt  = array_sum(array_column($anteile, 'umsatz'));
+
+            if ($gesamt <= 0.0) {
+                continue;
+            }
+
+            // Getrennt nur, wenn das Haus es so will – sonst ist eine
+            // Rückbelastung im Stapel eine Erstattung wie jede andere.
+            $rueckbelastung = $rueckfluss->istRueckbelastung() && $einst->datevRueckbelastungGetrennt();
+            $wort           = $rueckbelastung ? 'Rückbelastung' : 'Erstattung';
+            $kurz           = $rueckbelastung ? 'R' : 'E';
+
+            $betrag  = (float) $rueckfluss->amount;
+            $rest    = $betrag;
+            $letzter = array_key_last($anteile);
+
+            foreach ($anteile as $k => $anteil) {
+                $teil = $k === $letzter ? round($rest, 2) : round($betrag * $anteil['umsatz'] / $gesamt, 2);
+                $rest -= $teil;
+
+                $booking = $anteil['booking'];
+                $datum   = $amOriginaltag ? $booking->date : $rueckfluss->booked_at;
+                $origBeleg = self::belegOriginal($booking, $tagessummen);
+
+                [$beleg, $text] = match ($verweis) {
+                    CheckoutSetting::DATEV_VERWEIS_BELEG  => [$origBeleg, $wort . ' ' . self::textOriginal($booking, $tagessummen)],
+                    CheckoutSetting::DATEV_VERWEIS_ZUSATZ => [$origBeleg . '-' . $kurz, $wort . ' ' . self::textOriginal($booking, $tagessummen)],
+                    // Verweis im Buchungstext: eigene Nummer im Belegfeld, das
+                    // Original steht ausgeschrieben im Text. Der Name dahinter
+                    // ist Zugabe und darf beim Kürzen auf 60 Zeichen wegfallen –
+                    // die Belegnummer nicht, deshalb steht sie vorn.
+                    default => [
+                        $tagessummen ? $kurz . $datum->format('dmY') : $kurz . $rueckfluss->id,
+                        $wort . ' zu Beleg ' . $origBeleg . ' ' . ($tagessummen ? ($booking->event?->name ?? '') : $booking->guest_name),
+                    ],
+                };
+
+                // Einzeln: je Vorgang, Buchung und Steuersatz eine Zeile.
+                // Tagessumme: zusammengefasst wie der Umsatz – je Buchungstag,
+                // Originaltag, Steuersatz und Art.
+                $schluessel = $tagessummen
+                    ? implode('|', [$datum->format('Y-m-d'), $booking->date->format('Y-m-d'), $anteil['satz'], $kurz])
+                    : implode('|', [$rueckfluss->id, $booking->id, $anteil['satz']]);
+
+                $roh[$schluessel] ??= [
+                    'datum'      => $datum,
+                    'satz'       => $anteil['satz'],
+                    'rang'       => 1,
+                    'betrag'     => 0.0,
+                    'gegenkonto' => $einst->datevRueckflussKonto($anteil['satz'], $rueckbelastung),
+                    'beleg'      => $beleg,
+                    'text'       => $text,
+                ];
+
+                // Negativ: Der Stapel macht daraus „Haben" auf dem Geldkonto.
+                $roh[$schluessel]['betrag'] -= $teil;
+            }
+        }
+
+        return $roh;
+    }
+
+    /** Belegnummer der Umsatzzeile – auf sie verweist die Gegenbuchung. */
+    protected static function belegOriginal(Booking $booking, bool $tagessummen): string
+    {
+        return $tagessummen ? $booking->date->format('dmY') : (string) $booking->id;
+    }
+
+    protected static function textOriginal(Booking $booking, bool $tagessummen): string
+    {
+        return $tagessummen
+            ? trim('PausePlus ' . ($booking->event?->name ?? ''))
+            : trim(($booking->event?->name ? $booking->event->name . ' ' : '') . $booking->guest_name);
     }
 
     /**

@@ -88,6 +88,13 @@ class CheckoutSetting extends Model
         'datev_geldkonto',
         'datev_kostenstelle',
         'datev_modus',
+        'datev_erstattung_7',
+        'datev_erstattung_19',
+        'datev_erstattung_datum',
+        'datev_erstattung_verweis',
+        'datev_rueckbelastung_getrennt',
+        'datev_rueckbelastung_7',
+        'datev_rueckbelastung_19',
         'revenue_includes_no_show',
     ];
 
@@ -108,6 +115,7 @@ class CheckoutSetting extends Model
         'auto_print_printer_id'          => 'integer',
         'auto_print_printer_group_id'    => 'integer',
         'datev_sachkontenlaenge'         => 'integer',
+        'datev_rueckbelastung_getrennt'  => 'boolean',
         'revenue_includes_no_show'       => 'boolean',
     ];
 
@@ -568,6 +576,73 @@ class CheckoutSetting extends Model
     /** Ein Satz je Buchung – oder eine Summe je Tag und Steuersatz? */
     public const DATEV_EINZEL     = 'einzel';
     public const DATEV_TAGESSUMME = 'tagessumme';
+
+    /*
+     * Erstattungen im Stapel. Vier Fragen, die jede Kanzlei für sich
+     * beantwortet – deshalb Einstellungen und keine Konstanten. Die Vorgaben
+     * sind die Antworten des ersten Hauses.
+     */
+
+    /** Welches Datum trägt die Gegenbuchung? */
+    public const DATEV_DATUM_ERSTATTUNG = 'erstattung';  // der Tag, an dem das Geld zurückging
+    public const DATEV_DATUM_ORIGINAL   = 'original';    // der Tag der ursprünglichen Buchung
+
+    /** Wie verweist die Gegenbuchung auf das Original? */
+    public const DATEV_VERWEIS_TEXT   = 'text';          // eigene Belegnummer, Verweis im Buchungstext
+    public const DATEV_VERWEIS_BELEG  = 'beleg';         // dieselbe Belegnummer wie das Original
+    public const DATEV_VERWEIS_ZUSATZ = 'beleg_zusatz';  // Belegnummer des Originals mit Zusatz
+
+    public function datevErstattungDatum(): string
+    {
+        return $this->datev_erstattung_datum === self::DATEV_DATUM_ORIGINAL
+            ? self::DATEV_DATUM_ORIGINAL
+            : self::DATEV_DATUM_ERSTATTUNG;
+    }
+
+    public function datevErstattungVerweis(): string
+    {
+        return in_array($this->datev_erstattung_verweis, [self::DATEV_VERWEIS_BELEG, self::DATEV_VERWEIS_ZUSATZ], true)
+            ? $this->datev_erstattung_verweis
+            : self::DATEV_VERWEIS_TEXT;
+    }
+
+    /**
+     * Rückbelastungen getrennt ausweisen?
+     *
+     * Ein Satz ohne Wert (nie gespeichert) gilt als „ja" – das ist die
+     * Vorgabe der Spalte, und ein frisches Objekt aus forTeam() soll sich
+     * nicht anders verhalten als ein gespeichertes.
+     */
+    public function datevRueckbelastungGetrennt(): bool
+    {
+        return $this->datev_rueckbelastung_getrennt ?? true;
+    }
+
+    /**
+     * Konto, das bei einem Rückfluss gegen das Geldkonto steht.
+     *
+     * Eine Kette von Rückfällen, damit niemand vier Felder füllen muss, der
+     * nur eine Antwort hat: Rückbelastung → Erstattung → Erlöskonto. Wer
+     * nichts einträgt, mindert schlicht den Erlös.
+     */
+    public function datevRueckflussKonto(float $steuersatz, bool $rueckbelastung): string
+    {
+        $ermaessigt = $steuersatz < 10;
+
+        $erloes     = $ermaessigt ? $this->datev_erloes_7 : $this->datev_erloes_19;
+        $erstattung = $ermaessigt ? $this->datev_erstattung_7 : $this->datev_erstattung_19;
+        $rueck      = $ermaessigt ? $this->datev_rueckbelastung_7 : $this->datev_rueckbelastung_19;
+
+        $kette = $rueckbelastung ? [$rueck, $erstattung, $erloes] : [$erstattung, $erloes];
+
+        foreach ($kette as $konto) {
+            if (filled($konto)) {
+                return (string) $konto;
+            }
+        }
+
+        return '';
+    }
 
     /**
      * Welche Angaben für den DATEV-Export noch fehlen.

@@ -9,6 +9,7 @@ use Platform\Reservation\Contracts\MollieCredentialResolver;
 use Platform\Reservation\Models\Booking;
 use Platform\Reservation\Models\Order;
 use Platform\Reservation\Models\Payment;
+use Platform\Reservation\Models\Refund;
 use Platform\Reservation\Services\OrderConfirmationMailer;
 use Platform\Reservation\Support\MollieCredentials;
 
@@ -318,6 +319,18 @@ class MolliePaymentService
                 'refunded_at'     => now(),
                 // Was insgesamt zurueckging, nicht nur dieser Vorgang.
                 'refunded_amount' => (float) ($payment->refunded_amount ?? 0) + $offen,
+            ]);
+
+            // Fuer den DATEV-Stapel: der Vorgang mit seinem Tag. Meldet Mollie
+            // die Erstattung spaeter per Webhook, steht die Summe schon hier
+            // und es kommt keine zweite Zeile dazu (Refund::abgleichen).
+            Refund::create([
+                'team_id'    => $order->team_id,
+                'order_id'   => $order->id,
+                'payment_id' => $payment->id,
+                'kind'       => Refund::KIND_REFUND,
+                'amount'     => $offen,
+                'booked_at'  => now(),
             ]);
 
             return ['status' => 'refunded', 'message' => 'Rückerstattung ausgelöst: ' . $value . ' ' . $currency];

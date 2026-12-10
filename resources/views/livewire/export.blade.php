@@ -147,13 +147,24 @@
                         {{ number_format($vorschau['summe'], 2, ',', '.') }} €
                     </span>
                 </div>
+                {{-- Erstattungen und Rückbelastungen als eigene Zeile und nicht
+                     verrechnet: Die Summe darüber ist die, die zu den Finanzen
+                     passen muss. Nur sichtbar, wenn etwas zurückging. --}}
+                @if ($vorschau['zurueck'] > 0)
+                    <div class="flex items-center justify-between border-t border-[color:var(--nx-line)] px-4 py-3">
+                        <span class="text-sm text-[color:var(--nx-muted)]">davon zurückgeflossen (Zeilen mit „H")</span>
+                        <span class="whitespace-nowrap text-sm font-semibold tabular-nums text-[color:var(--nx-text)]">
+                            − {{ number_format($vorschau['zurueck'], 2, ',', '.') }} €
+                        </span>
+                    </div>
+                @endif
                 <p class="m-0 border-t border-[color:var(--nx-line)] px-4 py-2 text-[11px] text-[color:var(--nx-muted)]">
                     Diese Summe muss mit dem Umsatz auf der Finanzen-Seite für denselben Zeitraum übereinstimmen –
                     das ist die Prüfung, die die Kanzlei als Erstes macht.
                 </p>
             @else
                 <div class="px-4 py-6 text-sm text-[color:var(--nx-muted)]">
-                    Im gewählten Zeitraum gibt es keine bestätigten oder abgeschlossenen Buchungen –
+                    Im gewählten Zeitraum gibt es weder bezahlte Buchungen noch Erstattungen –
                     es gäbe nichts zu buchen.
                 </div>
             @endif

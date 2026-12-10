@@ -7,6 +7,7 @@ use Platform\Reservation\Models\Booking;
 use Platform\Reservation\Models\CheckoutSetting;
 use Platform\Reservation\Models\Order;
 use Platform\Reservation\Models\Payment;
+use Platform\Reservation\Models\Refund;
 
 /**
  * Storno einer Bestellung durch den Kunden (Storno-Link) oder das Team.
@@ -97,6 +98,13 @@ class OrderCancellationService
         if ($zurueck <= 0.0) {
             return 'keine';
         }
+
+        // Fuer die Buchhaltung je Vorgang festhalten, getrennt nach Erstattung
+        // und Rueckbelastung. Vor allem anderen: Auch die Teilerstattung, bei
+        // der unten sonst nichts passiert, muss im DATEV-Stapel landen - genau
+        // sie ging bisher mit dem vollen Betrag hinaus.
+        Refund::abgleichen($order, $payment, Refund::KIND_REFUND, $erstattet);
+        Refund::abgleichen($order, $payment, Refund::KIND_CHARGEBACK, $rueckbelastet);
 
         // Centbruchteile: Mollie rechnet in Strings, ein Vergleich auf Gleichheit
         // ginge irgendwann schief.

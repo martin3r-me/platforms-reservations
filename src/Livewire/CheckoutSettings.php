@@ -134,6 +134,13 @@ class CheckoutSettings extends Component
         $this->datevGeldkonto        = (string) ($setting->datev_geldkonto ?? '');
         $this->datevKostenstelle     = (string) ($setting->datev_kostenstelle ?? '');
         $this->datevModus            = (string) ($setting->datev_modus ?: CheckoutSetting::DATEV_EINZEL);
+        $this->datevErstattung7            = (string) ($setting->datev_erstattung_7 ?? '');
+        $this->datevErstattung19           = (string) ($setting->datev_erstattung_19 ?? '');
+        $this->datevErstattungDatum        = $setting->datevErstattungDatum();
+        $this->datevErstattungVerweis      = $setting->datevErstattungVerweis();
+        $this->datevRueckbelastungGetrennt = $setting->datevRueckbelastungGetrennt();
+        $this->datevRueckbelastung7        = (string) ($setting->datev_rueckbelastung_7 ?? '');
+        $this->datevRueckbelastung19       = (string) ($setting->datev_rueckbelastung_19 ?? '');
 
         $this->revenueIncludesNoShow = (bool) $setting->revenue_includes_no_show;
 
@@ -178,9 +185,26 @@ class CheckoutSettings extends Component
             'Erlöskonto 7 %'               => $this->datevErloes7,
             'Erlöskonto 19 %'              => $this->datevErloes19,
             'Gegenkonto (Zahlungseingang)' => $this->datevGeldkonto,
+            'Erstattung 7 %'               => $this->datevErstattung7,
+            'Erstattung 19 %'              => $this->datevErstattung19,
+            'Rückbelastung 7 %'            => $this->datevRueckbelastung7,
+            'Rückbelastung 19 %'           => $this->datevRueckbelastung19,
         ]);
     }
     public string $datevModus = 'einzel';
+
+    /*
+     * Erstattungen im Stapel – die vier Antworten der Kanzlei. Leere
+     * Kontofelder heissen „wie der Umsatz" bzw. „wie die Erstattung"
+     * (CheckoutSetting::datevRueckflussKonto).
+     */
+    public string $datevErstattung7 = '';
+    public string $datevErstattung19 = '';
+    public string $datevErstattungDatum = 'erstattung';
+    public string $datevErstattungVerweis = 'text';
+    public bool   $datevRueckbelastungGetrennt = true;
+    public string $datevRueckbelastung7 = '';
+    public string $datevRueckbelastung19 = '';
 
     /** Zaehlen No-Shows zum Umsatz? Siehe CheckoutSetting::umsatzStatus(). */
     public bool $revenueIncludesNoShow = false;
@@ -296,6 +320,15 @@ class CheckoutSettings extends Component
             'datev_kostenstelle'        => trim($this->datevKostenstelle) ?: null,
             'datev_modus'               => in_array($this->datevModus, [CheckoutSetting::DATEV_EINZEL, CheckoutSetting::DATEV_TAGESSUMME], true)
                 ? $this->datevModus : CheckoutSetting::DATEV_EINZEL,
+            'datev_erstattung_7'            => trim($this->datevErstattung7) ?: null,
+            'datev_erstattung_19'           => trim($this->datevErstattung19) ?: null,
+            'datev_erstattung_datum'        => $this->datevErstattungDatum === CheckoutSetting::DATEV_DATUM_ORIGINAL
+                ? CheckoutSetting::DATEV_DATUM_ORIGINAL : CheckoutSetting::DATEV_DATUM_ERSTATTUNG,
+            'datev_erstattung_verweis'      => in_array($this->datevErstattungVerweis, [CheckoutSetting::DATEV_VERWEIS_BELEG, CheckoutSetting::DATEV_VERWEIS_ZUSATZ], true)
+                ? $this->datevErstattungVerweis : CheckoutSetting::DATEV_VERWEIS_TEXT,
+            'datev_rueckbelastung_getrennt' => (bool) $this->datevRueckbelastungGetrennt,
+            'datev_rueckbelastung_7'        => trim($this->datevRueckbelastung7) ?: null,
+            'datev_rueckbelastung_19'       => trim($this->datevRueckbelastung19) ?: null,
             'revenue_includes_no_show'  => $this->revenueIncludesNoShow,
             'auto_print_enabled'        => $this->autoPrintEnabled,
             // Immer nur EIN Ziel speichern – sonst bliebe beim Umschalten der

@@ -8,6 +8,7 @@ use Platform\Reservation\Models\Booking;
 use Illuminate\Support\Facades\Auth;
 use Carbon\CarbonImmutable;
 use Platform\Reservation\Models\CheckoutSetting;
+use Platform\Reservation\Models\Refund;
 use Platform\Reservation\Support\DatevBuchungsstapel;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Platform\Reservation\Support\Zeitraum;
@@ -212,25 +213,93 @@ class Export extends Component
      * Vorschau-Rechnung wäre die zweite Fassung derselben Sache – und damit
      * eine Vorschau, die irgendwann etwas anderes zeigt als die Datei.
      *
-     * @return array{saetze: array<int, array<string, string>>, summe: float, buchungen: int}
+     * @return array{saetze: array<int, array<string, string>>, summe: float, zurueck: float, buchungen: int}
      */
     #[Computed]
     public function datevPreview(): array
     {
         if ($this->format !== 'datev' || ! $this->settings->datevReady()) {
-            return ['saetze' => [], 'summe' => 0.0, 'buchungen' => 0];
+            return ['saetze' => [], 'summe' => 0.0, 'zurueck' => 0.0, 'buchungen' => 0];
         }
 
-        $bookings = $this->buildQuery()->get();
-        $saetze   = DatevBuchungsstapel::saetze($bookings, $this->settings);
+        $bookings = $this->datevBuchungen();
+        $saetze   = DatevBuchungsstapel::saetze($bookings, $this->settings, $this->datevRueckfluesse());
+
+        $betrag = fn ($s) => (float) str_replace(',', '.', $s['umsatz']);
 
         return [
             'saetze'    => $saetze,
-            'summe'     => collect($saetze)->sum(fn ($s) => (float) str_replace(',', '.', $s['umsatz'])),
+            // Umsatz und Rückfluss getrennt: Die Umsatzsumme ist die, die mit
+            // den Finanzen übereinstimmen muss. Verrechnet stünde hier eine
+            // Zahl, die es auf keiner anderen Seite gibt.
+            'summe'     => collect($saetze)->where('soll_haben', 'S')->sum($betrag),
+            'zurueck'   => collect($saetze)->where('soll_haben', 'H')->sum($betrag),
             'buchungen' => $bookings->filter(
                 fn ($b) => in_array($b->status, $this->settings->umsatzStatus(), true)
             )->count(),
         ];
+    }
+
+    /**
+     * Buchungen für den Stapel.
+     *
+     * Eigene Abfrage und nicht buildQuery(): Der Statusfilter der Seite darf
+     * hier nicht greifen. Wer „Bestätigt" gewählt hat, bekäme sonst einen
+     * Stapel ohne die abgeschlossenen – und die stornierten braucht der
+     * Stapel selbst, um zu erkennen, welche erst nach dem Abend storniert
+     * wurden (DatevBuchungsstapel::originalImStapel).
+     */
+    protected function datevBuchungen()
+    {
+        $query = Booking::with(['items', 'event', 'order.refunds'])
+            ->where('team_id', $this->getTeamId());
+
+        if ($this->dateFrom) {
+            $query->whereDate('date', '>=', $this->dateFrom);
+        }
+
+        if ($this->dateTo) {
+            $query->whereDate('date', '<=', $this->dateTo);
+        }
+
+        return $query->orderBy('date')->orderBy('time_start')->get();
+    }
+
+    /**
+     * Erstattungen und Rückbelastungen, die in den Zeitraum gehören.
+     *
+     * Welches Datum zählt, steht in den Einstellungen: der Tag, an dem das
+     * Geld zurückging, oder der Tag der ursprünglichen Buchung. Im ersten Fall
+     * kann die Gegenbuchung in einem anderen Monat liegen als ihr Umsatz –
+     * genau das will eine Kanzlei, die periodengerecht nach Zahlungsfluss
+     * bucht.
+     */
+    protected function datevRueckfluesse()
+    {
+        $query = Refund::with(['order.refunds', 'order.bookings.items', 'order.bookings.event'])
+            ->where('team_id', $this->getTeamId());
+
+        $amOriginaltag = $this->settings->datevErstattungDatum() === CheckoutSetting::DATEV_DATUM_ORIGINAL;
+
+        if ($amOriginaltag) {
+            $query->whereHas('order.bookings', function ($q) {
+                if ($this->dateFrom) {
+                    $q->whereDate('date', '>=', $this->dateFrom);
+                }
+                if ($this->dateTo) {
+                    $q->whereDate('date', '<=', $this->dateTo);
+                }
+            });
+        } else {
+            if ($this->dateFrom) {
+                $query->whereDate('booked_at', '>=', $this->dateFrom);
+            }
+            if ($this->dateTo) {
+                $query->whereDate('booked_at', '<=', $this->dateTo);
+            }
+        }
+
+        return $query->orderBy('booked_at')->orderBy('id')->get();
     }
 
     public function export(): ?StreamedResponse
@@ -250,11 +319,14 @@ class Export extends Component
             }
         }
 
+        if ($this->format === 'datev') {
+            return $this->exportDatev($this->datevBuchungen());
+        }
+
         $bookings = $this->buildQuery()->get();
 
         return match ($this->format) {
             'json'  => $this->exportJson($bookings),
-            'datev' => $this->exportDatev($bookings),
             default => $this->exportCsv($bookings),
         };
     }
@@ -275,6 +347,7 @@ class Export extends Component
             $einst,
             CarbonImmutable::parse($this->dateFrom ?: now()->startOfMonth()),
             CarbonImmutable::parse($this->dateTo ?: now()),
+            $this->datevRueckfluesse(),
         );
 
         // Dateiname nach DATEV-Gewohnheit: EXTF_ und der Zeitraum.

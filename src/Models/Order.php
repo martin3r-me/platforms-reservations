@@ -156,6 +156,12 @@ class Order extends Model
         return $this->hasOne(Payment::class, 'order_id');
     }
 
+    /** Was zu dieser Bestellung zurückgeflossen ist – je Vorgang eine Zeile. */
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class, 'order_id');
+    }
+
     /** Gesamtbetrag = Summe der eingefrorenen Positionen aller Buchungen. */
     public function getTotalAmountAttribute(): float
     {

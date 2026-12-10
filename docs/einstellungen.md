@@ -108,6 +108,34 @@ nicht: Welche Konten gültig sind, weiß der Kontenrahmen.
 Die Kostenstelle gilt für das ganze Haus. Je Raum oder Veranstaltung eine eigene gibt
 es noch nicht.
 
+### Erstattungen und Rückbelastungen
+
+Geht zu einer bezahlten Bestellung Geld zurück, schreibt der Export eine Gegenbuchung:
+derselbe Betrag im Haben des Geldkontos. Der ursprüngliche Umsatz bleibt stehen. Wie die
+Gegenbuchung aussieht, legt die Kanzlei fest.
+
+| Einstellung | Wirkung | Vorgabe |
+|---|---|---|
+| **Konto für Erstattungen 7 % und 19 %** | Konto, gegen das die Erstattung gebucht wird. Eigene Konten nur, wenn die Kanzlei Erlösschmälerungen getrennt führt | leer: das jeweilige Erlöskonto, der Erlös mindert sich |
+| **Belegdatum der Gegenbuchung** | Tag der Erstattung oder Tag der ursprünglichen Buchung | Tag der Erstattung |
+| **Verweis auf die ursprüngliche Buchung** | Im Buchungstext („Erstattung zu Beleg 123"), gleiche Belegnummer oder Belegnummer mit Zusatz („123-E") | im Buchungstext |
+| **Rückbelastungen der Bank getrennt ausweisen** | Eigene Zeile mit dem Text „Rückbelastung", auf Wunsch auf eigenen Konten | an; Konten leer: wie Erstattung |
+
+Was dabei gilt:
+
+- **Storno vor dem Veranstaltungstag:** keine Zeile, weder Umsatz noch Gegenbuchung. Der
+  Umsatz wird erst zum Veranstaltungstag gebucht, es gibt also nichts auszugleichen.
+- **Teilerstattung:** Der Umsatz steht voll im Stapel, die Erstattung als Gegenbuchung.
+  Hat die Bestellung Positionen mit 7 % und 19 %, wird der Betrag im Verhältnis der
+  Umsätze auf beide Konten verteilt – welche Position gemeint war, nennt Mollie nicht.
+- **Erstattung oder Rückbelastung nach dem Veranstaltungstag:** Die Buchung ist danach
+  storniert, ihr Umsatz bleibt aber im Stapel des Veranstaltungstags, und die
+  Gegenbuchung gleicht ihn aus.
+- **Tag der Erstattung** ist der Tag, an dem PausePlus den Rückfluss erfährt – bei einer
+  Erstattung im Mollie-Dashboard also der Tag, an dem Mollie sie meldet.
+- **Gebühren** einer Rückbelastung stehen nicht im Stapel. PausePlus kennt sie nicht; sie
+  kommen mit der Mollie-Abrechnung.
+
 ## Zahlung (Mollie)
 
 | Einstellung | Wirkung | Vorgabe |
